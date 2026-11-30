@@ -18,79 +18,13 @@ async function main() {
   await prisma.user.deleteMany();
   await prisma.establishment.deleteMany();
 
-  console.log('--- Seeding Establishments (Faculties, Colleges, Schools & ICT Academy) ---');
+  console.log('--- Seeding Establishments & Departments (Faculties, Colleges, Schools & ICT Academy) ---');
 
-  // ================= 1. FACULTIES (Headed by Deans) =================
-  const fa = await prisma.establishment.create({
-    data: {
-      name: 'Faculty of Arts',
-      shortName: 'FA',
-      description: 'Preserving African cultural heritage, linguistics, and literature through creative arts, history, and bilingual communication.',
-      location: 'Faculty of Arts Complex, South Campus, University of Buea',
-      image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
+  // =========================================================================
+  // SECTION 1 — FACULTIES (Headed by Deans) · alphabetical by faculty name
+  // =========================================================================
 
-  const fs = await prisma.establishment.create({
-    data: {
-      name: 'Faculty of Science',
-      shortName: 'FS',
-      description: 'Fostering excellence in foundational, applied, computational, and natural science research and discovery.',
-      location: 'Science Quadrangle & Laboratory Buildings, University of Buea',
-      image: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
-  const fsms = await prisma.establishment.create({
-    data: {
-      name: 'Faculty of Social and Management Sciences',
-      shortName: 'FSMS',
-      description: 'Educating ethical managers, accountants, economists, journalists, and social policy analysts for global leadership.',
-      location: 'FSMS Administrative Building, Central Campus',
-      image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
-  const flps = await prisma.establishment.create({
-    data: {
-      name: 'Faculty of Laws and Political Science',
-      shortName: 'FLPS',
-      description: 'Promoting justice, constitutional governance, business law, international relations, and public administration.',
-      location: 'Faculty of Law Complex & Moot Court, Main Campus',
-      image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
-  const fed = await prisma.establishment.create({
-    data: {
-      name: 'Faculty of Education',
-      shortName: 'FED',
-      description: 'Shaping future pedagogical leaders, educational psychologists, curriculum designers, and information specialists.',
-      location: 'Faculty of Education Quadrangle, South Campus',
-      image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
-  const fhs = await prisma.establishment.create({
-    data: {
-      name: 'Faculty of Health Sciences',
-      shortName: 'FHS',
-      description: 'Training exemplary medical doctors, nurses, midwives, laboratory scientists, and public health practitioners.',
-      location: 'FHS Complex, University of Buea Main Campus',
-      image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
-  const fet = await prisma.establishment.create({
-    data: {
-      name: 'Faculty of Engineering and Technology',
-      shortName: 'FET',
-      description: 'Pioneering world-class engineering, computing, electronics, and applied technology education in Central Africa.',
-      location: 'FET Complex, Upper Campus, University of Buea',
-      image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
+  // ── 1. Faculty of Agriculture and Veterinary Medicine (FAVM) ─────────────
   const favm = await prisma.establishment.create({
     data: {
       name: 'Faculty of Agriculture and Veterinary Medicine',
@@ -100,76 +34,139 @@ async function main() {
       image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1000&q=80',
     },
   });
+  for (const name of [
+    'Agricultural Economics and Agribusiness (AEB)',
+    'Agricultural Extension and Rural Development (AERD)',
+    'Agronomic and Applied Molecular Sciences (AAMS)',
+    'Animal Science (ANS)',
+    'Fisheries and Aquatic Resources Management (FAREM)',
+    'Food Science and Technology (FST)',
+    'Forestry and Wildlife (FOR)',
+    'Veterinary Medicine (VM)',
+  ]) {
+    await prisma.department.create({ data: { name, establishmentId: favm.id } });
+  }
 
-  // ================= 2. COLLEGES & SCHOOLS (Headed by Directors) =================
-  const asti = await prisma.establishment.create({
+  // ── 2. Faculty of Arts (FA) ───────────────────────────────────────────────
+  const fa = await prisma.establishment.create({
     data: {
-      name: 'Advanced School of Translators and Interpreters',
-      shortName: 'ASTI',
-      description: 'Premier bilingual institution in Africa for top-tier conference interpretation, translation, and intercultural studies.',
-      location: 'ASTI Ultra-Modern Complex, Central Campus',
-      image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=80',
+      name: 'Faculty of Arts',
+      shortName: 'FA',
+      description: 'Preserving African cultural heritage, linguistics, and literature through creative arts, history, and bilingual communication.',
+      location: 'Faculty of Arts Complex, South Campus, University of Buea',
+      image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80',
     },
   });
-
-  const cot = await prisma.establishment.create({
-    data: {
-      name: 'College of Technology',
-      shortName: 'COT',
-      description: 'Hands-on practical technological engineering, renewable energy, and applied industrial computing.',
-      location: 'COT Technology Complex, East Wing, University of Buea',
-      image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
-  const htttc = await prisma.establishment.create({
-    data: {
-      name: "Higher Technical Teachers' Training College",
-      shortName: 'HTTTC',
-      description: 'Specialized technical and vocational teacher education institution equipping educators for secondary and technical colleges.',
-      location: 'HTTTC Campus, Kumba, South West Region',
-      image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
-  const httc = await prisma.establishment.create({
-    data: {
-      name: "Higher Teachers' Training College",
-      shortName: 'HTTC',
-      description: 'Premier general teacher education college preparing high-caliber educators in science, languages, and humanities.',
-      location: 'HTTC Complex, Main Campus, Buea',
-      image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
-  // ================= 3. ICT CERTIFICATION PROGRAMS & ACADEMY =================
-  const ictCert = await prisma.establishment.create({
-    data: {
-      name: 'UB IT Centre & ICT Certification Academy',
-      shortName: 'ICT-CERT',
-      description: 'Professional industry-standard certifications in Database Administration, Data Analysis, Cybersecurity, and Cisco Networking.',
-      location: 'UB Information Technology Centre (ITC), Central Library Annex',
-      image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
-
-  console.log('--- Seeding Departments by Faculty and College ---');
-
-  // 1. FA Departments
-  const faDepts = [
+  for (const name of [
+    'Bilingual and Communication Studies',
     'English and Cultural Studies (ENG)',
     'French',
     'History and African Civilization (HIS)',
     'Linguistics (LIN)',
     'Performing and Visual Arts (PVA)',
-    'Bilingual and Communication Studies',
-  ];
-  for (const name of faDepts) {
+  ]) {
     await prisma.department.create({ data: { name, establishmentId: fa.id } });
   }
 
-  // 2. FS Departments
-  const fsDepts = [
+  // ── 3. Faculty of Education (FED) ────────────────────────────────────────
+  const fed = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Education',
+      shortName: 'FED',
+      description: 'Shaping future pedagogical leaders, educational psychologists, curriculum designers, and information specialists.',
+      location: 'Faculty of Education Quadrangle, South Campus',
+      image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  for (const name of [
+    'Curriculum Studies and Teaching (CST)',
+    'Educational Foundations and Administration (EFA)',
+    'Educational Psychology (EPY)',
+    'Library, Archival and Information Sciences (LSE)',
+  ]) {
+    await prisma.department.create({ data: { name, establishmentId: fed.id } });
+  }
+
+  // ── 4. Faculty of Engineering and Technology (FET) ───────────────────────
+  const fet = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Engineering and Technology',
+      shortName: 'FET',
+      description: 'Pioneering world-class engineering, computing, electronics, and applied technology education in Central Africa.',
+      location: 'FET Complex, Upper Campus, University of Buea',
+      image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  let ceDeptFET = null;
+  let eeDeptFET = null;
+  for (const name of [
+    'Civil and Architectural Engineering',
+    'Computer Engineering',
+    'Electrical and Electronic Engineering',
+    'Mechanical and Industrial Engineering',
+  ]) {
+    const d = await prisma.department.create({ data: { name, establishmentId: fet.id } });
+    if (name === 'Computer Engineering') ceDeptFET = d;
+    if (name.includes('Electrical and Electronic')) eeDeptFET = d;
+  }
+
+  // ── 5. Faculty of Health Sciences (FHS) ──────────────────────────────────
+  const fhs = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Health Sciences',
+      shortName: 'FHS',
+      description: 'Training exemplary medical doctors, nurses, midwives, laboratory scientists, and public health practitioners.',
+      location: 'FHS Complex, University of Buea Main Campus',
+      image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  let medDeptFHS = null;
+  for (const name of [
+    'Biomedical Sciences',
+    'Internal Medicine and Paediatrics',
+    'Medical Laboratory Sciences',
+    'Nursing (and Midwifery)',
+    'Obstetrics and Gynaecology',
+    'Public Health and Hygiene',
+    'Surgery and Specialties',
+  ]) {
+    const d = await prisma.department.create({ data: { name, establishmentId: fhs.id } });
+    if (name.includes('Internal Medicine')) medDeptFHS = d;
+  }
+
+  // ── 6. Faculty of Laws and Political Science (FLPS) ──────────────────────
+  const flps = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Laws and Political Science',
+      shortName: 'FLPS',
+      description: 'Promoting justice, constitutional governance, business law, international relations, and public administration.',
+      location: 'Faculty of Law Complex & Moot Court, Main Campus',
+      image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  for (const name of [
+    'Business Law (BUL)',
+    'English Law (LAW)',
+    'French Private Law / Civil Law (FLP)',
+    'International Relations and Conflict Resolution (IRC)',
+    'Political Science and Comparative Politics (POS)',
+    'Public Law and Public Administration (PUL-PUA)',
+  ]) {
+    await prisma.department.create({ data: { name, establishmentId: flps.id } });
+  }
+
+  // ── 7. Faculty of Science (FS) ────────────────────────────────────────────
+  const fs = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Science',
+      shortName: 'FS',
+      description: 'Fostering excellence in foundational, applied, computational, and natural science research and discovery.',
+      location: 'Science Quadrangle & Laboratory Buildings, University of Buea',
+      image: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  let csDeptFS = null;
+  for (const name of [
     'Animal Biology (ZAP)',
     'Biochemistry and Molecular Biology (BMB)',
     'Chemistry (CHM)',
@@ -180,15 +177,22 @@ async function main() {
     'Microbiology and Parasitology (MBP)',
     'Physics',
     'Plant Science',
-  ];
-  let csDeptFS = null;
-  for (const name of fsDepts) {
+  ]) {
     const d = await prisma.department.create({ data: { name, establishmentId: fs.id } });
     if (name.includes('Computer Science')) csDeptFS = d;
   }
 
-  // 3. FSMS Departments
-  const fsmsDepts = [
+  // ── 8. Faculty of Social and Management Sciences (FSMS) ──────────────────
+  const fsms = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Social and Management Sciences',
+      shortName: 'FSMS',
+      description: 'Educating ethical managers, accountants, economists, journalists, and social policy analysts for global leadership.',
+      location: 'FSMS Administrative Building, Central Campus',
+      image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  for (const name of [
     'Accounting',
     'Banking and Finance (BNF)',
     'Economics and Management (ECN)',
@@ -197,106 +201,64 @@ async function main() {
     'Management (MGT)',
     'Sociology and Anthropology (SOC-ANT)',
     'Women and Gender Studies (WGS)',
-  ];
-  for (const name of fsmsDepts) {
+  ]) {
     await prisma.department.create({ data: { name, establishmentId: fsms.id } });
   }
 
-  // 4. FLPS Departments
-  const flpsDepts = [
-    'Business Law (BUL)',
-    'English Law (LAW)',
-    'French Private Law / Civil Law (FLP)',
-    'International Relations and Conflict Resolution (IRC)',
-    'Political Science and Comparative Politics (POS)',
-    'Public Law and Public Administration (PUL-PUA)',
-  ];
-  for (const name of flpsDepts) {
-    await prisma.department.create({ data: { name, establishmentId: flps.id } });
-  }
+  // =========================================================================
+  // SECTION 2 — COLLEGES & SCHOOLS (Headed by Directors) · alphabetical
+  // =========================================================================
 
-  // 5. FED Departments
-  const fedDepts = [
-    'Curriculum Studies and Teaching (CST)',
-    'Educational Foundations and Administration (EFA)',
-    'Educational Psychology (EPY)',
-    'Library, Archival and Information Sciences (LSE)',
-  ];
-  for (const name of fedDepts) {
-    await prisma.department.create({ data: { name, establishmentId: fed.id } });
-  }
-
-  // 6. FHS Departments
-  const fhsDepts = [
-    'Biomedical Sciences',
-    'Internal Medicine and Paediatrics',
-    'Medical Laboratory Sciences',
-    'Nursing (and Midwifery)',
-    'Obstetrics and Gynaecology',
-    'Public Health and Hygiene',
-    'Surgery and Specialties',
-  ];
-  let medDeptFHS = null;
-  for (const name of fhsDepts) {
-    const d = await prisma.department.create({ data: { name, establishmentId: fhs.id } });
-    if (name.includes('Internal Medicine')) medDeptFHS = d;
-  }
-
-  // 7. FET Departments
-  const fetDepts = [
-    'Civil and Architectural Engineering',
-    'Computer Engineering',
-    'Electrical and Electronic Engineering',
-    'Mechanical and Industrial Engineering',
-  ];
-  let ceDeptFET = null;
-  let eeDeptFET = null;
-  for (const name of fetDepts) {
-    const d = await prisma.department.create({ data: { name, establishmentId: fet.id } });
-    if (name === 'Computer Engineering') ceDeptFET = d;
-    if (name.includes('Electrical and Electronic')) eeDeptFET = d;
-  }
-
-  // 8. FAVM Departments
-  const favmDepts = [
-    'Agricultural Economics and Agribusiness (AEB)',
-    'Agricultural Extension and Rural Development (AERD)',
-    'Agronomic and Applied Molecular Sciences (AAMS)',
-    'Animal Science (ANS)',
-    'Fisheries and Aquatic Resources Management (FAREM)',
-    'Food Science and Technology (FST)',
-    'Forestry and Wildlife (FOR)',
-    'Veterinary Medicine (VM)',
-  ];
-  for (const name of favmDepts) {
-    await prisma.department.create({ data: { name, establishmentId: favm.id } });
-  }
-
-  // 9. ASTI Divisions / Departments
-  const astiDepts = [
+  // ── 1. Advanced School of Translators and Interpreters (ASTI) ────────────
+  const asti = await prisma.establishment.create({
+    data: {
+      name: 'Advanced School of Translators and Interpreters',
+      shortName: 'ASTI',
+      description: 'Premier bilingual institution in Africa for top-tier conference interpretation, translation, and intercultural studies.',
+      location: 'ASTI Ultra-Modern Complex, Central Campus',
+      image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  for (const name of [
     'Division I – Translation (Translation and Translation Studies)',
     'Division II – Interpretation (Interpretation and Interpreting Studies)',
     'Division III – Bilingual Communication & Intercultural Studies',
-  ];
-  for (const name of astiDepts) {
+  ]) {
     await prisma.department.create({ data: { name, establishmentId: asti.id } });
   }
 
-  // 10. COT Departments
-  const cotDepts = [
+  // ── 2. College of Technology (COT) ───────────────────────────────────────
+  const cot = await prisma.establishment.create({
+    data: {
+      name: 'College of Technology',
+      shortName: 'COT',
+      description: 'Hands-on practical technological engineering, renewable energy, and applied industrial computing.',
+      location: 'COT Technology Complex, East Wing, University of Buea',
+      image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  let cotCE = null;
+  for (const name of [
     'Computer Engineering',
     'Electrical and Electronic Engineering',
     'Mechanical Engineering',
     'Renewable Engineering',
-  ];
-  let cotCE = null;
-  for (const name of cotDepts) {
+  ]) {
     const d = await prisma.department.create({ data: { name, establishmentId: cot.id } });
     if (name === 'Computer Engineering') cotCE = d;
   }
 
-  // 11. HTTTC Kumba Departments
-  const htttcDepts = [
+  // ── 3. Higher Technical Teachers' Training College (HTTTC – Kumba) ───────
+  const htttc = await prisma.establishment.create({
+    data: {
+      name: "Higher Technical Teachers' Training College",
+      shortName: 'HTTTC',
+      description: 'Specialized technical and vocational teacher education institution equipping educators for secondary and technical colleges.',
+      location: 'HTTTC Campus, Kumba, South West Region',
+      image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  for (const name of [
     'Administrative Techniques (Information Management & Communication)',
     'Agriculture',
     'Civil Engineering and Forestry Techniques',
@@ -311,31 +273,49 @@ async function main() {
     'Social Economy and Family Management',
     'Topography and Real Estate Management',
     'Tourism and Hospitality Management',
-  ];
-  for (const name of htttcDepts) {
+  ]) {
     await prisma.department.create({ data: { name, establishmentId: htttc.id } });
   }
 
-  // 12. HTTC Buea Departments
-  const httcDepts = [
-    'Science and Mathematics Education',
-    'Languages and Literatures Education',
-    'Social Sciences and Humanities Education',
+  // ── 4. Higher Teachers' Training College (HTTC – Buea) ───────────────────
+  const httc = await prisma.establishment.create({
+    data: {
+      name: "Higher Teachers' Training College",
+      shortName: 'HTTC',
+      description: 'Premier general teacher education college preparing high-caliber educators in science, languages, and humanities.',
+      location: 'HTTC Complex, Main Campus, Buea',
+      image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+  for (const name of [
     'Foundations and Educational Leadership',
-  ];
-  for (const name of httcDepts) {
+    'Languages and Literatures Education',
+    'Science and Mathematics Education',
+    'Social Sciences and Humanities Education',
+  ]) {
     await prisma.department.create({ data: { name, establishmentId: httc.id } });
   }
 
-  // 13. ICT Certification Tracks
-  const ictTracks = [
-    'Database Administration Academy',
-    'Data Analysis and Business Intelligence Track',
-    'Cybersecurity and Information Assurance Track',
-    'Cisco Network Academy (CCNA Routing & Switching, IT Essentials)',
-  ];
+  // =========================================================================
+  // SECTION 3 — ICT CERTIFICATION PROGRAMS & ACADEMY
+  // =========================================================================
+
+  const ictCert = await prisma.establishment.create({
+    data: {
+      name: 'UB IT Centre & ICT Certification Academy',
+      shortName: 'ICT-CERT',
+      description: 'Professional industry-standard certifications in Database Administration, Data Analysis, Cybersecurity, and Cisco Networking.',
+      location: 'UB Information Technology Centre (ITC), Central Library Annex',
+      image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
   let ciscoDept = null;
-  for (const name of ictTracks) {
+  for (const name of [
+    'Cisco Network Academy (CCNA Routing & Switching, IT Essentials)',
+    'Cybersecurity and Information Assurance Track',
+    'Data Analysis and Business Intelligence Track',
+    'Database Administration Academy',
+  ]) {
     const d = await prisma.department.create({ data: { name, establishmentId: ictCert.id } });
     if (name.includes('Cisco')) ciscoDept = d;
   }
@@ -759,54 +739,56 @@ async function main() {
       views: 2100,
       steps: {
         create: [
+          // ── FACULTIES (alphabetical) ────────────────────────────────────
           {
             stepNumber: 1,
-            title: 'Faculty of Arts (FA)',
-            description: 'Headed by a Dean. Departments: English and Cultural Studies (ENG) | French | History and African Civilization (HIS) | Linguistics (LIN) | Performing and Visual Arts (PVA) | Bilingual and Communication Studies. Focuses on preserving African cultural heritage, linguistics, literature, and bilingual communication.',
-            locationTip: 'Faculty of Arts Complex, South Campus, University of Buea',
+            title: 'Faculty of Agriculture and Veterinary Medicine (FAVM)',
+            description: 'Headed by a Dean. Departments: Agricultural Economics and Agribusiness (AEB) | Agricultural Extension and Rural Development (AERD) | Agronomic and Applied Molecular Sciences (AAMS) | Animal Science (ANS) | Fisheries and Aquatic Resources Management (FAREM) | Food Science and Technology (FST) | Forestry and Wildlife (FOR) | Veterinary Medicine (VM). Leads agribusiness, animal health, and food security innovations.',
+            locationTip: 'FAVM Agro-Tech Hub & Research Farms, Lower Campus',
           },
           {
             stepNumber: 2,
-            title: 'Faculty of Science (FS)',
-            description: 'Headed by a Dean. Departments: Animal Biology (ZAP) | Biochemistry and Molecular Biology (BMB) | Chemistry (CHM) | Computer Science (CSC) | Environmental Science (ENV) | Geology (GLY) | Mathematics (MAT) | Microbiology and Parasitology (MBP) | Physics | Plant Science. Fosters excellence in foundational, applied, computational, and natural sciences.',
-            locationTip: 'Science Quadrangle & Laboratory Buildings, University of Buea',
+            title: 'Faculty of Arts (FA)',
+            description: 'Headed by a Dean. Departments: Bilingual and Communication Studies | English and Cultural Studies (ENG) | French | History and African Civilization (HIS) | Linguistics (LIN) | Performing and Visual Arts (PVA). Focuses on preserving African cultural heritage, linguistics, literature, and bilingual communication.',
+            locationTip: 'Faculty of Arts Complex, South Campus, University of Buea',
           },
           {
             stepNumber: 3,
-            title: 'Faculty of Social and Management Sciences (FSMS)',
-            description: 'Headed by a Dean. Departments: Accounting | Banking and Finance (BNF) | Economics / Economics and Management (ECN) | Geography (GEO) | Journalism and Mass Communication (JMC) | Management (MGT) | Sociology and Anthropology (SOC-ANT) | Women and Gender Studies (WGS). Educates ethical managers, economists, journalists, and social policy analysts.',
-            locationTip: 'FSMS Administrative Building, Central Campus',
-          },
-          {
-            stepNumber: 4,
-            title: 'Faculty of Laws and Political Science (FLPS)',
-            description: 'Headed by a Dean. Departments: Business Law (BUL) | English Law (LAW) | French Private Law / Civil Law (FLP) | International Relations and Conflict Resolution (IRC) | Political Science and Comparative Politics (POS) | Public Law and Public Administration (PUL-PUA). Promotes justice, constitutional governance, and international relations.',
-            locationTip: 'Faculty of Law Complex & Moot Court, Main Campus',
-          },
-          {
-            stepNumber: 5,
             title: 'Faculty of Education (FED)',
             description: 'Headed by a Dean. Departments: Curriculum Studies and Teaching (CST) | Educational Foundations and Administration (EFA) | Educational Psychology (EPY) | Library, Archival and Information Sciences (LSE). Shapes future pedagogical leaders, educational psychologists, curriculum designers, and information specialists.',
             locationTip: 'Faculty of Education Quadrangle, South Campus',
           },
           {
-            stepNumber: 6,
-            title: 'Faculty of Health Sciences (FHS)',
-            description: 'Headed by a Dean. Departments: Biomedical Sciences | Internal Medicine and Paediatrics | Medical Laboratory Sciences | Nursing (and Midwifery) | Obstetrics and Gynaecology | Public Health and Hygiene | Surgery and Specialties. Trains medical doctors, nurses, laboratory scientists, and public health practitioners.',
-            locationTip: 'FHS Complex, University of Buea Main Campus',
-          },
-          {
-            stepNumber: 7,
+            stepNumber: 4,
             title: 'Faculty of Engineering and Technology (FET)',
             description: 'Headed by a Dean. Departments: Civil and Architectural Engineering | Computer Engineering | Electrical and Electronic Engineering | Mechanical and Industrial Engineering. Pioneers world-class engineering, computing, electronics, and applied technology education.',
             locationTip: 'FET Complex, Upper Campus, University of Buea',
           },
           {
-            stepNumber: 8,
-            title: 'Faculty of Agriculture and Veterinary Medicine (FAVM)',
-            description: 'Headed by a Dean. Departments: Agricultural Economics and Agribusiness (AEB) | Agricultural Extension and Rural Development (AERD) | Agronomic and Applied Molecular Sciences (AAMS) | Animal Science (ANS) | Fisheries and Aquatic Resources Management (FAREM) | Food Science and Technology (FST) | Forestry and Wildlife (FOR) | Veterinary Medicine (VM). Leads agribusiness, animal health, and food security innovations.',
-            locationTip: 'FAVM Agro-Tech Hub & Research Farms, Lower Campus',
+            stepNumber: 5,
+            title: 'Faculty of Health Sciences (FHS)',
+            description: 'Headed by a Dean. Departments: Biomedical Sciences | Internal Medicine and Paediatrics | Medical Laboratory Sciences | Nursing (and Midwifery) | Obstetrics and Gynaecology | Public Health and Hygiene | Surgery and Specialties. Trains medical doctors, nurses, laboratory scientists, and public health practitioners.',
+            locationTip: 'FHS Complex, University of Buea Main Campus',
           },
+          {
+            stepNumber: 6,
+            title: 'Faculty of Laws and Political Science (FLPS)',
+            description: 'Headed by a Dean. Departments: Business Law (BUL) | English Law (LAW) | French Private Law / Civil Law (FLP) | International Relations and Conflict Resolution (IRC) | Political Science and Comparative Politics (POS) | Public Law and Public Administration (PUL-PUA). Promotes justice, constitutional governance, and international relations.',
+            locationTip: 'Faculty of Law Complex & Moot Court, Main Campus',
+          },
+          {
+            stepNumber: 7,
+            title: 'Faculty of Science (FS)',
+            description: 'Headed by a Dean. Departments: Animal Biology (ZAP) | Biochemistry and Molecular Biology (BMB) | Chemistry (CHM) | Computer Science (CSC) | Environmental Science (ENV) | Geology (GLY) | Mathematics (MAT) | Microbiology and Parasitology (MBP) | Physics | Plant Science. Fosters excellence in foundational, applied, computational, and natural sciences.',
+            locationTip: 'Science Quadrangle & Laboratory Buildings, University of Buea',
+          },
+          {
+            stepNumber: 8,
+            title: 'Faculty of Social and Management Sciences (FSMS)',
+            description: 'Headed by a Dean. Departments: Accounting | Banking and Finance (BNF) | Economics and Management (ECN) | Geography (GEO) | Journalism and Mass Communication (JMC) | Management (MGT) | Sociology and Anthropology (SOC-ANT) | Women and Gender Studies (WGS). Educates ethical managers, economists, journalists, and social policy analysts.',
+            locationTip: 'FSMS Administrative Building, Central Campus',
+          },
+          // ── COLLEGES & SCHOOLS (alphabetical) ──────────────────────────
           {
             stepNumber: 9,
             title: 'Advanced School of Translators and Interpreters (ASTI)',
@@ -828,13 +810,14 @@ async function main() {
           {
             stepNumber: 12,
             title: "Higher Teachers' Training College (HTTC – Buea Campus)",
-            description: "Headed by a Director. Premier general teacher education college preparing high-caliber educators in science, languages, and humanities for secondary schools and higher institutions across Cameroon.",
+            description: "Headed by a Director. Departments: Foundations and Educational Leadership | Languages and Literatures Education | Science and Mathematics Education | Social Sciences and Humanities Education. Premier general teacher education college preparing high-caliber educators in science, languages, and humanities for secondary schools and higher institutions across Cameroon.",
             locationTip: 'HTTC Complex, Main Campus, Buea',
           },
+          // ── ICT CERTIFICATION ───────────────────────────────────────────
           {
             stepNumber: 13,
             title: 'ICT Certification Programs (UB IT Centre)',
-            description: 'In addition to degree programs, UB runs specialized industry-standard certification tracks: Database Administration | Data Analysis | Cybersecurity | Cisco Network Academy (CCNA Routing & Switching, IT Essentials). These programs run evening and weekend sessions designed for full-time students at subsidized rates.',
+            description: 'In addition to degree programs, UB runs specialized industry-standard certification tracks: Cisco Network Academy (CCNA Routing & Switching, IT Essentials) | Cybersecurity and Information Assurance | Data Analysis and Business Intelligence | Database Administration. These programs run evening and weekend sessions designed for full-time students at subsidized rates.',
             locationTip: 'UB Information Technology Centre (ITC), Central Library Annex',
           },
         ],
