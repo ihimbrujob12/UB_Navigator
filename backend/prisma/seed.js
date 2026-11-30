@@ -155,21 +155,31 @@ async function main() {
 
   console.log('--- Seeding Departments by Faculty and College ---');
 
-  // 1. FA Departments
-  const faDepts = [
+  // Helper: create departments in order, returning a map of name -> record
+  async function seedDepts(depts, establishmentId) {
+    const map = {};
+    for (let i = 0; i < depts.length; i++) {
+      const name = depts[i];
+      const d = await prisma.department.create({
+        data: { name, sortOrder: i + 1, establishmentId },
+      });
+      map[name] = d;
+    }
+    return map;
+  }
+
+  // 1. FA — Faculty of Arts
+  await seedDepts([
     'English and Cultural Studies (ENG)',
     'French',
     'History and African Civilization (HIS)',
     'Linguistics (LIN)',
     'Performing and Visual Arts (PVA)',
     'Bilingual and Communication Studies',
-  ];
-  for (const name of faDepts) {
-    await prisma.department.create({ data: { name, establishmentId: fa.id } });
-  }
+  ], fa.id);
 
-  // 2. FS Departments
-  const fsDepts = [
+  // 2. FS — Faculty of Science
+  const fsDeptMap = await seedDepts([
     'Animal Biology (ZAP)',
     'Biochemistry and Molecular Biology (BMB)',
     'Chemistry (CHM)',
@@ -180,54 +190,41 @@ async function main() {
     'Microbiology and Parasitology (MBP)',
     'Physics',
     'Plant Science',
-  ];
-  let csDeptFS = null;
-  for (const name of fsDepts) {
-    const d = await prisma.department.create({ data: { name, establishmentId: fs.id } });
-    if (name.includes('Computer Science')) csDeptFS = d;
-  }
+  ], fs.id);
+  const csDeptFS = fsDeptMap['Computer Science (CSC)'];
 
-  // 3. FSMS Departments
-  const fsmsDepts = [
+  // 3. FSMS — Faculty of Social and Management Sciences
+  await seedDepts([
     'Accounting',
     'Banking and Finance (BNF)',
-    'Economics and Management (ECN)',
+    'Economics / Economics and Management (ECN)',
     'Geography (GEO)',
     'Journalism and Mass Communication (JMC)',
     'Management (MGT)',
     'Sociology and Anthropology (SOC-ANT)',
     'Women and Gender Studies (WGS)',
-  ];
-  for (const name of fsmsDepts) {
-    await prisma.department.create({ data: { name, establishmentId: fsms.id } });
-  }
+  ], fsms.id);
 
-  // 4. FLPS Departments
-  const flpsDepts = [
+  // 4. FLPS — Faculty of Laws and Political Science
+  await seedDepts([
     'Business Law (BUL)',
     'English Law (LAW)',
     'French Private Law / Civil Law (FLP)',
     'International Relations and Conflict Resolution (IRC)',
     'Political Science and Comparative Politics (POS)',
     'Public Law and Public Administration (PUL-PUA)',
-  ];
-  for (const name of flpsDepts) {
-    await prisma.department.create({ data: { name, establishmentId: flps.id } });
-  }
+  ], flps.id);
 
-  // 5. FED Departments
-  const fedDepts = [
+  // 5. FED — Faculty of Education
+  await seedDepts([
     'Curriculum Studies and Teaching (CST)',
     'Educational Foundations and Administration (EFA)',
     'Educational Psychology (EPY)',
     'Library, Archival and Information Sciences (LSE)',
-  ];
-  for (const name of fedDepts) {
-    await prisma.department.create({ data: { name, establishmentId: fed.id } });
-  }
+  ], fed.id);
 
-  // 6. FHS Departments
-  const fhsDepts = [
+  // 6. FHS — Faculty of Health Sciences
+  const fhsDeptMap = await seedDepts([
     'Biomedical Sciences',
     'Internal Medicine and Paediatrics',
     'Medical Laboratory Sciences',
@@ -235,30 +232,21 @@ async function main() {
     'Obstetrics and Gynaecology',
     'Public Health and Hygiene',
     'Surgery and Specialties',
-  ];
-  let medDeptFHS = null;
-  for (const name of fhsDepts) {
-    const d = await prisma.department.create({ data: { name, establishmentId: fhs.id } });
-    if (name.includes('Internal Medicine')) medDeptFHS = d;
-  }
+  ], fhs.id);
+  const medDeptFHS = fhsDeptMap['Internal Medicine and Paediatrics'];
 
-  // 7. FET Departments
-  const fetDepts = [
+  // 7. FET — Faculty of Engineering and Technology
+  const fetDeptMap = await seedDepts([
     'Civil and Architectural Engineering',
     'Computer Engineering',
     'Electrical and Electronic Engineering',
     'Mechanical and Industrial Engineering',
-  ];
-  let ceDeptFET = null;
-  let eeDeptFET = null;
-  for (const name of fetDepts) {
-    const d = await prisma.department.create({ data: { name, establishmentId: fet.id } });
-    if (name === 'Computer Engineering') ceDeptFET = d;
-    if (name.includes('Electrical and Electronic')) eeDeptFET = d;
-  }
+  ], fet.id);
+  const ceDeptFET = fetDeptMap['Computer Engineering'];
+  const eeDeptFET = fetDeptMap['Electrical and Electronic Engineering'];
 
-  // 8. FAVM Departments
-  const favmDepts = [
+  // 8. FAVM — Faculty of Agriculture and Veterinary Medicine
+  await seedDepts([
     'Agricultural Economics and Agribusiness (AEB)',
     'Agricultural Extension and Rural Development (AERD)',
     'Agronomic and Applied Molecular Sciences (AAMS)',
@@ -267,78 +255,58 @@ async function main() {
     'Food Science and Technology (FST)',
     'Forestry and Wildlife (FOR)',
     'Veterinary Medicine (VM)',
-  ];
-  for (const name of favmDepts) {
-    await prisma.department.create({ data: { name, establishmentId: favm.id } });
-  }
+  ], favm.id);
 
-  // 9. ASTI Divisions / Departments
-  const astiDepts = [
+  // 9. ASTI — Advanced School of Translators and Interpreters
+  await seedDepts([
     'Division I – Translation (Translation and Translation Studies)',
     'Division II – Interpretation (Interpretation and Interpreting Studies)',
-    'Division III – Bilingual Communication & Intercultural Studies',
-  ];
-  for (const name of astiDepts) {
-    await prisma.department.create({ data: { name, establishmentId: asti.id } });
-  }
+    'Division III – Bilingual Communication & Intercultural Studies (includes Bilingual Terminology/Lexicography and General Studies)',
+  ], asti.id);
 
-  // 10. COT Departments
-  const cotDepts = [
+  // 10. COT — College of Technology
+  const cotDeptMap = await seedDepts([
     'Computer Engineering',
     'Electrical and Electronic Engineering',
     'Mechanical Engineering',
     'Renewable Engineering',
-  ];
-  let cotCE = null;
-  for (const name of cotDepts) {
-    const d = await prisma.department.create({ data: { name, establishmentId: cot.id } });
-    if (name === 'Computer Engineering') cotCE = d;
-  }
+  ], cot.id);
+  const cotCE = cotDeptMap['Computer Engineering'];
 
-  // 11. HTTTC Kumba Departments
-  const htttcDepts = [
+  // 11. HTTTC — Higher Technical Teachers' Training College (Kumba Campus)
+  await seedDepts([
     'Administrative Techniques (Information Management & Communication)',
     'Agriculture',
-    'Civil Engineering and Forestry Techniques',
+    'Civil Engineering and Forestry Techniques (Building & Public Works, Woodwork, Forestry Exploitation)',
     'Computer Sciences (Industrial Computing, ICT)',
-    'Electrical and Power Engineering',
+    'Electrical and Power Engineering (Electronics, Electrotechnics)',
     'Guidance Counselling',
     'Law',
     'Management Sciences (Accountancy, Management, Marketing)',
-    'Mechanical Engineering (Mechanical Design, Automotive)',
+    'Mechanical Engineering (Mechanical Design, Mechanical Manufacturing, Automobile Mechanics)',
     'Renewable Energy',
     'Science of Education',
-    'Social Economy and Family Management',
+    'Social Economy and Family Management (Home Economics, Fashion Clothing & Textile)',
     'Topography and Real Estate Management',
-    'Tourism and Hospitality Management',
-  ];
-  for (const name of htttcDepts) {
-    await prisma.department.create({ data: { name, establishmentId: htttc.id } });
-  }
+    'Tourism and Hospitality Management (Tourism, Hotel Management)',
+  ], htttc.id);
 
-  // 12. HTTC Buea Departments
-  const httcDepts = [
+  // 12. HTTC — Higher Teachers' Training College (Buea Campus)
+  await seedDepts([
     'Science and Mathematics Education',
     'Languages and Literatures Education',
     'Social Sciences and Humanities Education',
     'Foundations and Educational Leadership',
-  ];
-  for (const name of httcDepts) {
-    await prisma.department.create({ data: { name, establishmentId: httc.id } });
-  }
+  ], httc.id);
 
   // 13. ICT Certification Tracks
-  const ictTracks = [
-    'Database Administration Academy',
-    'Data Analysis and Business Intelligence Track',
-    'Cybersecurity and Information Assurance Track',
+  const ictDeptMap = await seedDepts([
+    'Database Administration',
+    'Data Analysis',
+    'Cybersecurity',
     'Cisco Network Academy (CCNA Routing & Switching, IT Essentials)',
-  ];
-  let ciscoDept = null;
-  for (const name of ictTracks) {
-    const d = await prisma.department.create({ data: { name, establishmentId: ictCert.id } });
-    if (name.includes('Cisco')) ciscoDept = d;
-  }
+  ], ictCert.id);
+  const ciscoDept = ictDeptMap['Cisco Network Academy (CCNA Routing & Switching, IT Essentials)'];
 
   console.log('--- Seeding Representative Programmes ---');
   const bengCE = await prisma.programme.create({

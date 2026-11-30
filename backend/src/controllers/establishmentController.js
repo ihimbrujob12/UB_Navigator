@@ -11,8 +11,9 @@ export const getAllEstablishments = async (req, res) => {
           select: {
             id: true,
             name: true,
+            sortOrder: true,
           },
-          orderBy: { name: 'asc' },
+          orderBy: { sortOrder: 'asc' },
         },
         _count: {
           select: {
@@ -48,6 +49,7 @@ export const getEstablishmentById = async (req, res) => {
             programmes: true,
             _count: { select: { guides: true } },
           },
+          orderBy: { sortOrder: 'asc' },
         },
         guides: {
           where: { isPublished: true },

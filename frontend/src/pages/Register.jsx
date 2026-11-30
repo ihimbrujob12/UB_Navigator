@@ -17,12 +17,13 @@ import {
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { BackgroundGlow } from '../components/Effects';
+import { UB_ESTABLISHMENTS_DATA, UB_DEPARTMENTS_DATA } from '../data/ubEstablishmentsData';
 
 export const Register = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  const [establishments, setEstablishments] = useState([]);
+  const [establishments, setEstablishments] = useState(UB_ESTABLISHMENTS_DATA);
   const [departments, setDepartments] = useState([]);
   const [programmes, setProgrammes] = useState([]);
 
@@ -50,9 +51,11 @@ export const Register = () => {
     const fetchEst = async () => {
       try {
         const res = await api.get('/establishments');
-        setEstablishments(res.data);
+        if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+          setEstablishments(res.data);
+        }
       } catch (err) {
-        console.error('Error fetching establishments:', err);
+        console.warn('Backend unavailable; using default UB establishments:', err.message);
       }
     };
     fetchEst();
@@ -64,12 +67,19 @@ export const Register = () => {
       setDepartments([]);
       return;
     }
+    const estIdNum = parseInt(formData.establishmentId, 10);
+    // Instant fallback from static dataset
+    const fallbackDepts = UB_DEPARTMENTS_DATA.filter((d) => d.establishmentId === estIdNum);
+    setDepartments(fallbackDepts);
+
     const fetchDepts = async () => {
       try {
         const res = await api.get(`/departments?establishmentId=${formData.establishmentId}`);
-        setDepartments(res.data);
+        if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+          setDepartments(res.data);
+        }
       } catch (err) {
-        console.error('Error fetching departments:', err);
+        console.warn('Backend unavailable; keeping static UB departments for selected establishment:', err.message);
       }
     };
     fetchDepts();

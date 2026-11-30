@@ -26,7 +26,7 @@ export const getAllDepartments = async (req, res) => {
           },
         },
       },
-      orderBy: { name: 'asc' },
+      orderBy: { sortOrder: 'asc' },
     });
 
     return res.status(200).json(departments);

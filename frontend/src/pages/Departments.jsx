@@ -3,28 +3,32 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Layers, Building2, BookOpen, Compass, ArrowRight, Search, Sparkles } from 'lucide-react';
 import api from '../utils/api';
-import { Loader } from '../components/Loader';
 import { BackgroundGlow } from '../components/Effects';
+import { UB_DEPARTMENTS_DATA, UB_ESTABLISHMENTS_DATA, getEstCategory } from '../data/ubEstablishmentsData';
 
 export const Departments = () => {
-  const [departments, setDepartments] = useState([]);
-  const [establishments, setEstablishments] = useState([]);
+  const [departments, setDepartments] = useState(UB_DEPARTMENTS_DATA);
+  const [establishments, setEstablishments] = useState(UB_ESTABLISHMENTS_DATA);
   const [selectedEstablishment, setSelectedEstablishment] = useState('');
   const [deptType, setDeptType] = useState('ALL'); // ALL, FACULTY, COLLEGE, ICT
   const [searchQuery, setSearchQuery] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [deptRes, estRes] = await Promise.all([
+        const [deptRes, estRes] = await Promise.allSettled([
           api.get('/departments'),
           api.get('/establishments'),
         ]);
-        setDepartments(deptRes.data);
-        setEstablishments(estRes.data);
+        if (deptRes.status === 'fulfilled' && Array.isArray(deptRes.value.data) && deptRes.value.data.length > 0) {
+          setDepartments(deptRes.value.data);
+        }
+        if (estRes.status === 'fulfilled' && Array.isArray(estRes.value.data) && estRes.value.data.length > 0) {
+          setEstablishments(estRes.value.data);
+        }
       } catch (err) {
-        console.error('Error fetching departments data:', err);
+        console.warn('Backend server offline or unreachable; using official UB dataset:', err.message);
       } finally {
         setLoading(false);
       }
@@ -33,11 +37,9 @@ export const Departments = () => {
     fetchData();
   }, []);
 
-  const getEstCategory = (estShortName) => {
-    if (estShortName === 'ICT-CERT') return 'ICT';
-    if (['COT', 'ASTI', 'HTTTC', 'HTTC'].includes(estShortName)) return 'COLLEGE';
-    return 'FACULTY';
-  };
+  const facultyCount = departments.filter((d) => getEstCategory(d.establishment?.shortName) === 'FACULTY').length;
+  const collegeCount = departments.filter((d) => getEstCategory(d.establishment?.shortName) === 'COLLEGE').length;
+  const ictCount = departments.filter((d) => getEstCategory(d.establishment?.shortName) === 'ICT').length;
 
   const filteredDepartments = departments.filter((dept) => {
     const estShort = dept.establishment?.shortName || '';
@@ -53,12 +55,11 @@ export const Departments = () => {
     const matchesSearch =
       !searchQuery ||
       dept.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (dept.code && dept.code.toLowerCase().includes(searchQuery.toLowerCase())) ||
       estShort.toLowerCase().includes(searchQuery.toLowerCase());
 
     return matchesCategory && matchesEst && matchesSearch;
   });
-
-  if (loading) return <Loader message="Loading UB Departments..." />;
 
   return (
     <div className="relative min-h-screen py-12">
@@ -100,7 +101,7 @@ export const Departments = () => {
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              1. Faculties (Deans)
+              1. Faculties ({facultyCount})
             </button>
             <button
               onClick={() => setDeptType('COLLEGE')}
@@ -110,7 +111,7 @@ export const Departments = () => {
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              2. Colleges & Schools (Directors)
+              2. Colleges & Schools ({collegeCount})
             </button>
             <button
               onClick={() => setDeptType('ICT')}
@@ -120,7 +121,7 @@ export const Departments = () => {
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              3. ICT Academy Tracks
+              3. ICT Academy ({ictCount})
             </button>
           </div>
         </div>

@@ -29,16 +29,17 @@ import api from '../utils/api';
 import { GuideCard } from '../components/GuideCard';
 import { CardSkeleton } from '../components/Loader';
 import { BackgroundGlow, SubtleGrid } from '../components/Effects';
+import { UB_ESTABLISHMENTS_DATA, getEstCategory } from '../data/ubEstablishmentsData';
 
 export const Home = () => {
   const [featuredGuides, setFeaturedGuides] = useState([]);
-  const [establishments, setEstablishments] = useState([]);
+  const [establishments, setEstablishments] = useState(UB_ESTABLISHMENTS_DATA);
   const [announcements, setAnnouncements] = useState([]);
   const [importantDates, setImportantDates] = useState([]);
   const [faqs, setFaqs] = useState([]);
   const [stats, setStats] = useState({
     totalStudents: 1250,
-    totalEstablishments: 8,
+    totalEstablishments: 13,
     totalGuides: 24,
     totalCompletions: 3480,
   });
@@ -61,7 +62,23 @@ export const Home = () => {
         ]);
 
         if (guidesRes.status === 'fulfilled') setFeaturedGuides(guidesRes.value.data);
-        if (estRes.status === 'fulfilled') setEstablishments(estRes.value.data);
+        if (estRes.status === 'fulfilled' && Array.isArray(estRes.value.data) && estRes.value.data.length > 0) {
+          const liveEsts = estRes.value.data;
+          const merged = UB_ESTABLISHMENTS_DATA.map((staticEst) => {
+            const live = liveEsts.find((b) => b.shortName === staticEst.shortName || b.id === staticEst.id);
+            if (!live) return staticEst;
+            return {
+              ...staticEst,
+              ...live,
+              departments: (live.departments && live.departments.length > 0) ? live.departments : staticEst.departments,
+              _count: {
+                departments: staticEst.departments.length,
+                guides: live._count?.guides || staticEst._count?.guides || 4,
+              },
+            };
+          });
+          setEstablishments(merged);
+        }
         if (annRes.status === 'fulfilled') setAnnouncements(annRes.value.data);
         if (datesRes.status === 'fulfilled') setImportantDates(datesRes.value.data);
         if (faqRes.status === 'fulfilled') setFaqs(faqRes.value.data);
@@ -435,9 +452,9 @@ export const Home = () => {
               <div className="inline-flex flex-wrap p-1.5 bg-white rounded-2xl border border-slate-200 shadow-sm gap-1">
                 {[
                   { id: 'ALL', label: `All Wings (${establishments.length})` },
-                  { id: 'FACULTY', label: '1. Faculties (Deans)' },
-                  { id: 'COLLEGE', label: '2. Colleges & Schools (Directors)' },
-                  { id: 'ICT', label: '3. ICT Certifications' },
+                  { id: 'FACULTY', label: `1. Faculties (${establishments.filter((e) => getEstCategory(e) === 'FACULTY').length})` },
+                  { id: 'COLLEGE', label: `2. Colleges & Schools (${establishments.filter((e) => getEstCategory(e) === 'COLLEGE').length})` },
+                  { id: 'ICT', label: `3. ICT Academy (${establishments.filter((e) => getEstCategory(e) === 'ICT').length})` },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -458,14 +475,16 @@ export const Home = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {establishments
               .filter((est) => {
-                if (estFilter === 'FACULTY') return !['COT', 'ASTI', 'HTTTC', 'HTTC', 'ICT-CERT'].includes(est.shortName);
-                if (estFilter === 'COLLEGE') return ['COT', 'ASTI', 'HTTTC', 'HTTC'].includes(est.shortName);
-                if (estFilter === 'ICT') return est.shortName === 'ICT-CERT';
+                const cat = getEstCategory(est);
+                if (estFilter === 'FACULTY') return cat === 'FACULTY';
+                if (estFilter === 'COLLEGE') return cat === 'COLLEGE';
+                if (estFilter === 'ICT') return cat === 'ICT';
                 return true;
               })
               .map((est) => {
-                const isFaculty = !['COT', 'ASTI', 'HTTTC', 'HTTC', 'ICT-CERT'].includes(est.shortName);
-                const isCollege = ['COT', 'ASTI', 'HTTTC', 'HTTC'].includes(est.shortName);
+                const cat = getEstCategory(est);
+                const isFaculty = cat === 'FACULTY';
+                const isCollege = cat === 'COLLEGE';
 
                 return (
                   <motion.div
