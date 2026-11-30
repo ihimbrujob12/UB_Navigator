@@ -748,6 +748,108 @@ async function main() {
     },
   });
 
+  // Guide 7: UB Academic Structure Overview
+  const guide7 = await prisma.guide.create({
+    data: {
+      title: 'University of Buea – Complete Academic Structure: Faculties, Colleges & Schools',
+      slug: 'ub-complete-academic-structure-faculties-colleges-schools',
+      category: GuideCategory.OTHER,
+      summary: 'A comprehensive directory of all UB academic establishments — 8 Faculties headed by Deans, 4 Colleges & Schools headed by Directors, and specialized ICT Certification programs — with their constituent departments and divisions.',
+      isPublished: true,
+      views: 2100,
+      steps: {
+        create: [
+          {
+            stepNumber: 1,
+            title: 'Faculty of Arts (FA)',
+            description: 'Headed by a Dean. Departments: English and Cultural Studies (ENG) | French | History and African Civilization (HIS) | Linguistics (LIN) | Performing and Visual Arts (PVA) | Bilingual and Communication Studies. Focuses on preserving African cultural heritage, linguistics, literature, and bilingual communication.',
+            locationTip: 'Faculty of Arts Complex, South Campus, University of Buea',
+          },
+          {
+            stepNumber: 2,
+            title: 'Faculty of Science (FS)',
+            description: 'Headed by a Dean. Departments: Animal Biology (ZAP) | Biochemistry and Molecular Biology (BMB) | Chemistry (CHM) | Computer Science (CSC) | Environmental Science (ENV) | Geology (GLY) | Mathematics (MAT) | Microbiology and Parasitology (MBP) | Physics | Plant Science. Fosters excellence in foundational, applied, computational, and natural sciences.',
+            locationTip: 'Science Quadrangle & Laboratory Buildings, University of Buea',
+          },
+          {
+            stepNumber: 3,
+            title: 'Faculty of Social and Management Sciences (FSMS)',
+            description: 'Headed by a Dean. Departments: Accounting | Banking and Finance (BNF) | Economics / Economics and Management (ECN) | Geography (GEO) | Journalism and Mass Communication (JMC) | Management (MGT) | Sociology and Anthropology (SOC-ANT) | Women and Gender Studies (WGS). Educates ethical managers, economists, journalists, and social policy analysts.',
+            locationTip: 'FSMS Administrative Building, Central Campus',
+          },
+          {
+            stepNumber: 4,
+            title: 'Faculty of Laws and Political Science (FLPS)',
+            description: 'Headed by a Dean. Departments: Business Law (BUL) | English Law (LAW) | French Private Law / Civil Law (FLP) | International Relations and Conflict Resolution (IRC) | Political Science and Comparative Politics (POS) | Public Law and Public Administration (PUL-PUA). Promotes justice, constitutional governance, and international relations.',
+            locationTip: 'Faculty of Law Complex & Moot Court, Main Campus',
+          },
+          {
+            stepNumber: 5,
+            title: 'Faculty of Education (FED)',
+            description: 'Headed by a Dean. Departments: Curriculum Studies and Teaching (CST) | Educational Foundations and Administration (EFA) | Educational Psychology (EPY) | Library, Archival and Information Sciences (LSE). Shapes future pedagogical leaders, educational psychologists, curriculum designers, and information specialists.',
+            locationTip: 'Faculty of Education Quadrangle, South Campus',
+          },
+          {
+            stepNumber: 6,
+            title: 'Faculty of Health Sciences (FHS)',
+            description: 'Headed by a Dean. Departments: Biomedical Sciences | Internal Medicine and Paediatrics | Medical Laboratory Sciences | Nursing (and Midwifery) | Obstetrics and Gynaecology | Public Health and Hygiene | Surgery and Specialties. Trains medical doctors, nurses, laboratory scientists, and public health practitioners.',
+            locationTip: 'FHS Complex, University of Buea Main Campus',
+          },
+          {
+            stepNumber: 7,
+            title: 'Faculty of Engineering and Technology (FET)',
+            description: 'Headed by a Dean. Departments: Civil and Architectural Engineering | Computer Engineering | Electrical and Electronic Engineering | Mechanical and Industrial Engineering. Pioneers world-class engineering, computing, electronics, and applied technology education.',
+            locationTip: 'FET Complex, Upper Campus, University of Buea',
+          },
+          {
+            stepNumber: 8,
+            title: 'Faculty of Agriculture and Veterinary Medicine (FAVM)',
+            description: 'Headed by a Dean. Departments: Agricultural Economics and Agribusiness (AEB) | Agricultural Extension and Rural Development (AERD) | Agronomic and Applied Molecular Sciences (AAMS) | Animal Science (ANS) | Fisheries and Aquatic Resources Management (FAREM) | Food Science and Technology (FST) | Forestry and Wildlife (FOR) | Veterinary Medicine (VM). Leads agribusiness, animal health, and food security innovations.',
+            locationTip: 'FAVM Agro-Tech Hub & Research Farms, Lower Campus',
+          },
+          {
+            stepNumber: 9,
+            title: 'Advanced School of Translators and Interpreters (ASTI)',
+            description: 'Headed by a Director. Divisions: Division I – Translation (Translation and Translation Studies) | Division II – Interpretation (Interpretation and Interpreting Studies) | Division III – Bilingual Communication & Intercultural Studies (includes Bilingual Terminology/Lexicography and General Studies). Premier bilingual institution in Africa for conference interpretation and translation.',
+            locationTip: 'ASTI Ultra-Modern Complex, Central Campus',
+          },
+          {
+            stepNumber: 10,
+            title: 'College of Technology (COT)',
+            description: 'Headed by a Director. Departments: Computer Engineering | Electrical and Electronic Engineering | Mechanical Engineering | Renewable Engineering. Provides hands-on practical technological engineering education with emphasis on applied industrial computing and renewable energy.',
+            locationTip: 'COT Technology Complex, East Wing, University of Buea',
+          },
+          {
+            stepNumber: 11,
+            title: "Higher Technical Teachers' Training College (HTTTC – Kumba Campus)",
+            description: "Headed by a Director. Departments: Administrative Techniques (Information Management & Communication) | Agriculture | Civil Engineering and Forestry Techniques (Building & Public Works, Woodwork, Forestry Exploitation) | Computer Sciences (Industrial Computing, ICT) | Electrical and Power Engineering (Electronics, Electrotechnics) | Guidance Counselling | Law | Management Sciences (Accountancy, Management, Marketing) | Mechanical Engineering (Mechanical Design, Mechanical Manufacturing, Automobile Mechanics) | Renewable Energy | Science of Education | Social Economy and Family Management (Home Economics, Fashion Clothing & Textile) | Topography and Real Estate Management | Tourism and Hospitality Management (Tourism, Hotel Management). Specialized technical and vocational teacher education.",
+            locationTip: 'HTTTC Campus, Kumba, South West Region',
+          },
+          {
+            stepNumber: 12,
+            title: "Higher Teachers' Training College (HTTC – Buea Campus)",
+            description: "Headed by a Director. Premier general teacher education college preparing high-caliber educators in science, languages, and humanities for secondary schools and higher institutions across Cameroon.",
+            locationTip: 'HTTC Complex, Main Campus, Buea',
+          },
+          {
+            stepNumber: 13,
+            title: 'ICT Certification Programs (UB IT Centre)',
+            description: 'In addition to degree programs, UB runs specialized industry-standard certification tracks: Database Administration | Data Analysis | Cybersecurity | Cisco Network Academy (CCNA Routing & Switching, IT Essentials). These programs run evening and weekend sessions designed for full-time students at subsidized rates.',
+            locationTip: 'UB Information Technology Centre (ITC), Central Library Annex',
+          },
+        ],
+      },
+      requirements: {
+        create: [
+          { name: 'Valid UB Student ID or Admission Letter (to access Faculty offices)', isMandatory: true },
+          { name: 'UB Academic Prospectus for your enrolled Faculty / College', isMandatory: true },
+          { name: 'Departmental Course Handbook (available at Faculty Secretariat)', isMandatory: false },
+          { name: 'UB Official Website (ubuea.cm) for the latest updates on academic structure', isMandatory: false },
+        ],
+      },
+    },
+  });
+
   // Track progress for default student
   await prisma.userProgress.create({
     data: {
@@ -764,6 +866,15 @@ async function main() {
       guideId: guide3.id,
       currentStep: 4,
       isCompleted: true,
+    },
+  });
+
+  await prisma.userProgress.create({
+    data: {
+      userId: student.id,
+      guideId: guide7.id,
+      currentStep: 1,
+      isCompleted: false,
     },
   });
 
