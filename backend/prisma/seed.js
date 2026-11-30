@@ -18,24 +18,16 @@ async function main() {
   await prisma.user.deleteMany();
   await prisma.establishment.deleteMany();
 
-  console.log('--- Seeding Establishments ---');
-  const fet = await prisma.establishment.create({
-    data: {
-      name: 'Faculty of Engineering and Technology',
-      shortName: 'FET',
-      description: 'Pioneering world-class engineering, computing, and applied technology education in Central Africa.',
-      location: 'FET Complex, Upper Campus, University of Buea',
-      image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80',
-    },
-  });
+  console.log('--- Seeding Establishments (Faculties, Colleges, Schools & ICT Academy) ---');
 
-  const fhs = await prisma.establishment.create({
+  // ================= 1. FACULTIES (Headed by Deans) =================
+  const fa = await prisma.establishment.create({
     data: {
-      name: 'Faculty of Health Sciences',
-      shortName: 'FHS',
-      description: 'Training exemplary medical doctors, nurses, and laboratory scientists serving global health.',
-      location: 'FHS Complex, Main Campus, University of Buea',
-      image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=80',
+      name: 'Faculty of Arts',
+      shortName: 'FA',
+      description: 'Preserving African cultural heritage, linguistics, and literature through creative arts, history, and bilingual communication.',
+      location: 'Faculty of Arts Complex, South Campus, University of Buea',
+      image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80',
     },
   });
 
@@ -43,19 +35,80 @@ async function main() {
     data: {
       name: 'Faculty of Science',
       shortName: 'FS',
-      description: 'Fostering excellence in foundational and applied scientific research, discovery, and computation.',
-      location: 'Faculty of Science Buildings, Science Quadrangle',
+      description: 'Fostering excellence in foundational, applied, computational, and natural science research and discovery.',
+      location: 'Science Quadrangle & Laboratory Buildings, University of Buea',
       image: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=80',
     },
   });
 
-  const fe = await prisma.establishment.create({
+  const fsms = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Social and Management Sciences',
+      shortName: 'FSMS',
+      description: 'Educating ethical managers, accountants, economists, journalists, and social policy analysts for global leadership.',
+      location: 'FSMS Administrative Building, Central Campus',
+      image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+
+  const flps = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Laws and Political Science',
+      shortName: 'FLPS',
+      description: 'Promoting justice, constitutional governance, business law, international relations, and public administration.',
+      location: 'Faculty of Law Complex & Moot Court, Main Campus',
+      image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+
+  const fed = await prisma.establishment.create({
     data: {
       name: 'Faculty of Education',
-      shortName: 'FE',
-      description: 'Shaping future pedagogical leaders, educational psychologists, and curriculum designers.',
+      shortName: 'FED',
+      description: 'Shaping future pedagogical leaders, educational psychologists, curriculum designers, and information specialists.',
       location: 'Faculty of Education Quadrangle, South Campus',
       image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+
+  const fhs = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Health Sciences',
+      shortName: 'FHS',
+      description: 'Training exemplary medical doctors, nurses, midwives, laboratory scientists, and public health practitioners.',
+      location: 'FHS Complex, University of Buea Main Campus',
+      image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+
+  const fet = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Engineering and Technology',
+      shortName: 'FET',
+      description: 'Pioneering world-class engineering, computing, electronics, and applied technology education in Central Africa.',
+      location: 'FET Complex, Upper Campus, University of Buea',
+      image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+
+  const favm = await prisma.establishment.create({
+    data: {
+      name: 'Faculty of Agriculture and Veterinary Medicine',
+      shortName: 'FAVM',
+      description: 'Leading innovations in agribusiness, animal health, veterinary medicine, forestry, wildlife, and food security.',
+      location: 'FAVM Agro-Tech Hub & Research Farms, Lower Campus',
+      image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1000&q=80',
+    },
+  });
+
+  // ================= 2. COLLEGES & SCHOOLS (Headed by Directors) =================
+  const asti = await prisma.establishment.create({
+    data: {
+      name: 'Advanced School of Translators and Interpreters',
+      shortName: 'ASTI',
+      description: 'Premier bilingual institution in Africa for top-tier conference interpretation, translation, and intercultural studies.',
+      location: 'ASTI Ultra-Modern Complex, Central Campus',
+      image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=80',
     },
   });
 
@@ -63,93 +116,258 @@ async function main() {
     data: {
       name: 'College of Technology',
       shortName: 'COT',
-      description: 'Hands-on practical technological innovations, software engineering, and applied sciences.',
-      location: 'COT Technology Hub, East Wing',
+      description: 'Hands-on practical technological engineering, renewable energy, and applied industrial computing.',
+      location: 'COT Technology Complex, East Wing, University of Buea',
       image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80',
     },
   });
 
-  const asti = await prisma.establishment.create({
+  const htttc = await prisma.establishment.create({
     data: {
-      name: 'Advanced School of Translators and Interpreters',
-      shortName: 'ASTI',
-      description: 'Premier bilingual institution in Africa for top-tier conference translation and interpretation.',
-      location: 'ASTI Modern Complex, Central Campus',
-      image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80',
+      name: "Higher Technical Teachers' Training College",
+      shortName: 'HTTTC',
+      description: 'Specialized technical and vocational teacher education institution equipping educators for secondary and technical colleges.',
+      location: 'HTTTC Campus, Kumba, South West Region',
+      image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80',
     },
   });
 
-  console.log('--- Seeding Departments ---');
-  const ceDept = await prisma.department.create({
+  const httc = await prisma.establishment.create({
     data: {
-      name: 'Computer Engineering',
-      establishmentId: fet.id,
+      name: "Higher Teachers' Training College",
+      shortName: 'HTTC',
+      description: 'Premier general teacher education college preparing high-caliber educators in science, languages, and humanities.',
+      location: 'HTTC Complex, Main Campus, Buea',
+      image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=80',
     },
   });
 
-  const eeDept = await prisma.department.create({
+  // ================= 3. ICT CERTIFICATION PROGRAMS & ACADEMY =================
+  const ictCert = await prisma.establishment.create({
     data: {
-      name: 'Electrical and Electronic Engineering',
-      establishmentId: fet.id,
+      name: 'UB IT Centre & ICT Certification Academy',
+      shortName: 'ICT-CERT',
+      description: 'Professional industry-standard certifications in Database Administration, Data Analysis, Cybersecurity, and Cisco Networking.',
+      location: 'UB Information Technology Centre (ITC), Central Library Annex',
+      image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1000&q=80',
     },
   });
 
-  const medDept = await prisma.department.create({
-    data: {
-      name: 'Medicine and Surgery',
-      establishmentId: fhs.id,
-    },
-  });
+  console.log('--- Seeding Departments by Faculty and College ---');
 
-  const nursingDept = await prisma.department.create({
-    data: {
-      name: 'Nursing',
-      establishmentId: fhs.id,
-    },
-  });
+  // 1. FA Departments
+  const faDepts = [
+    'English and Cultural Studies (ENG)',
+    'French',
+    'History and African Civilization (HIS)',
+    'Linguistics (LIN)',
+    'Performing and Visual Arts (PVA)',
+    'Bilingual and Communication Studies',
+  ];
+  for (const name of faDepts) {
+    await prisma.department.create({ data: { name, establishmentId: fa.id } });
+  }
 
-  const csDept = await prisma.department.create({
-    data: {
-      name: 'Computer Science',
-      establishmentId: fs.id,
-    },
-  });
+  // 2. FS Departments
+  const fsDepts = [
+    'Animal Biology (ZAP)',
+    'Biochemistry and Molecular Biology (BMB)',
+    'Chemistry (CHM)',
+    'Computer Science (CSC)',
+    'Environmental Science (ENV)',
+    'Geology (GLY)',
+    'Mathematics (MAT)',
+    'Microbiology and Parasitology (MBP)',
+    'Physics',
+    'Plant Science',
+  ];
+  let csDeptFS = null;
+  for (const name of fsDepts) {
+    const d = await prisma.department.create({ data: { name, establishmentId: fs.id } });
+    if (name.includes('Computer Science')) csDeptFS = d;
+  }
 
-  const seDept = await prisma.department.create({
-    data: {
-      name: 'Software Engineering',
-      establishmentId: cot.id,
-    },
-  });
+  // 3. FSMS Departments
+  const fsmsDepts = [
+    'Accounting',
+    'Banking and Finance (BNF)',
+    'Economics and Management (ECN)',
+    'Geography (GEO)',
+    'Journalism and Mass Communication (JMC)',
+    'Management (MGT)',
+    'Sociology and Anthropology (SOC-ANT)',
+    'Women and Gender Studies (WGS)',
+  ];
+  for (const name of fsmsDepts) {
+    await prisma.department.create({ data: { name, establishmentId: fsms.id } });
+  }
 
-  console.log('--- Seeding Programmes ---');
+  // 4. FLPS Departments
+  const flpsDepts = [
+    'Business Law (BUL)',
+    'English Law (LAW)',
+    'French Private Law / Civil Law (FLP)',
+    'International Relations and Conflict Resolution (IRC)',
+    'Political Science and Comparative Politics (POS)',
+    'Public Law and Public Administration (PUL-PUA)',
+  ];
+  for (const name of flpsDepts) {
+    await prisma.department.create({ data: { name, establishmentId: flps.id } });
+  }
+
+  // 5. FED Departments
+  const fedDepts = [
+    'Curriculum Studies and Teaching (CST)',
+    'Educational Foundations and Administration (EFA)',
+    'Educational Psychology (EPY)',
+    'Library, Archival and Information Sciences (LSE)',
+  ];
+  for (const name of fedDepts) {
+    await prisma.department.create({ data: { name, establishmentId: fed.id } });
+  }
+
+  // 6. FHS Departments
+  const fhsDepts = [
+    'Biomedical Sciences',
+    'Internal Medicine and Paediatrics',
+    'Medical Laboratory Sciences',
+    'Nursing (and Midwifery)',
+    'Obstetrics and Gynaecology',
+    'Public Health and Hygiene',
+    'Surgery and Specialties',
+  ];
+  let medDeptFHS = null;
+  for (const name of fhsDepts) {
+    const d = await prisma.department.create({ data: { name, establishmentId: fhs.id } });
+    if (name.includes('Internal Medicine')) medDeptFHS = d;
+  }
+
+  // 7. FET Departments
+  const fetDepts = [
+    'Civil and Architectural Engineering',
+    'Computer Engineering',
+    'Electrical and Electronic Engineering',
+    'Mechanical and Industrial Engineering',
+  ];
+  let ceDeptFET = null;
+  let eeDeptFET = null;
+  for (const name of fetDepts) {
+    const d = await prisma.department.create({ data: { name, establishmentId: fet.id } });
+    if (name === 'Computer Engineering') ceDeptFET = d;
+    if (name.includes('Electrical and Electronic')) eeDeptFET = d;
+  }
+
+  // 8. FAVM Departments
+  const favmDepts = [
+    'Agricultural Economics and Agribusiness (AEB)',
+    'Agricultural Extension and Rural Development (AERD)',
+    'Agronomic and Applied Molecular Sciences (AAMS)',
+    'Animal Science (ANS)',
+    'Fisheries and Aquatic Resources Management (FAREM)',
+    'Food Science and Technology (FST)',
+    'Forestry and Wildlife (FOR)',
+    'Veterinary Medicine (VM)',
+  ];
+  for (const name of favmDepts) {
+    await prisma.department.create({ data: { name, establishmentId: favm.id } });
+  }
+
+  // 9. ASTI Divisions / Departments
+  const astiDepts = [
+    'Division I – Translation (Translation and Translation Studies)',
+    'Division II – Interpretation (Interpretation and Interpreting Studies)',
+    'Division III – Bilingual Communication & Intercultural Studies',
+  ];
+  for (const name of astiDepts) {
+    await prisma.department.create({ data: { name, establishmentId: asti.id } });
+  }
+
+  // 10. COT Departments
+  const cotDepts = [
+    'Computer Engineering',
+    'Electrical and Electronic Engineering',
+    'Mechanical Engineering',
+    'Renewable Engineering',
+  ];
+  let cotCE = null;
+  for (const name of cotDepts) {
+    const d = await prisma.department.create({ data: { name, establishmentId: cot.id } });
+    if (name === 'Computer Engineering') cotCE = d;
+  }
+
+  // 11. HTTTC Kumba Departments
+  const htttcDepts = [
+    'Administrative Techniques (Information Management & Communication)',
+    'Agriculture',
+    'Civil Engineering and Forestry Techniques',
+    'Computer Sciences (Industrial Computing, ICT)',
+    'Electrical and Power Engineering',
+    'Guidance Counselling',
+    'Law',
+    'Management Sciences (Accountancy, Management, Marketing)',
+    'Mechanical Engineering (Mechanical Design, Automotive)',
+    'Renewable Energy',
+    'Science of Education',
+    'Social Economy and Family Management',
+    'Topography and Real Estate Management',
+    'Tourism and Hospitality Management',
+  ];
+  for (const name of htttcDepts) {
+    await prisma.department.create({ data: { name, establishmentId: htttc.id } });
+  }
+
+  // 12. HTTC Buea Departments
+  const httcDepts = [
+    'Science and Mathematics Education',
+    'Languages and Literatures Education',
+    'Social Sciences and Humanities Education',
+    'Foundations and Educational Leadership',
+  ];
+  for (const name of httcDepts) {
+    await prisma.department.create({ data: { name, establishmentId: httc.id } });
+  }
+
+  // 13. ICT Certification Tracks
+  const ictTracks = [
+    'Database Administration Academy',
+    'Data Analysis and Business Intelligence Track',
+    'Cybersecurity and Information Assurance Track',
+    'Cisco Network Academy (CCNA Routing & Switching, IT Essentials)',
+  ];
+  let ciscoDept = null;
+  for (const name of ictTracks) {
+    const d = await prisma.department.create({ data: { name, establishmentId: ictCert.id } });
+    if (name.includes('Cisco')) ciscoDept = d;
+  }
+
+  console.log('--- Seeding Representative Programmes ---');
   const bengCE = await prisma.programme.create({
     data: {
       name: 'Bachelor of Engineering in Computer Engineering',
       code: 'BENG-CE',
       duration: '4 Years',
-      description: 'Comprehensive curriculum covering embedded hardware, computer networks, and scalable system software.',
-      departmentId: ceDept.id,
+      description: 'Curriculum covering computer architecture, embedded hardware, networks, and distributed systems.',
+      departmentId: ceDeptFET.id,
     },
   });
 
   const bengEE = await prisma.programme.create({
     data: {
-      name: 'Bachelor of Engineering in Electrical Engineering',
+      name: 'Bachelor of Engineering in Electrical and Electronic Engineering',
       code: 'BENG-EE',
       duration: '4 Years',
-      description: 'Advanced study of power distribution, control systems, and electronics.',
-      departmentId: eeDept.id,
+      description: 'Power engineering, telecommunications, instrumentation, and control system automation.',
+      departmentId: eeDeptFET.id,
     },
   });
 
   const bscCS = await prisma.programme.create({
     data: {
       name: 'Bachelor of Science in Computer Science',
-      code: 'BSC-CS',
+      code: 'BSC-CSC',
       duration: '3 Years',
-      description: 'Algorithms, data structures, artificial intelligence, and database architectures.',
-      departmentId: csDept.id,
+      description: 'Theoretical foundations of algorithms, databases, data structures, and intelligent systems.',
+      departmentId: csDeptFS.id,
     },
   });
 
@@ -158,22 +376,32 @@ async function main() {
       name: 'Doctor of Medicine (M.D.)',
       code: 'MD-MED',
       duration: '7 Years',
-      description: 'Clinical medicine, surgery, pharmacology, pathology, and hospital residency.',
-      departmentId: medDept.id,
+      description: 'Rigorous clinical medical education, surgery, diagnostics, internal medicine, and community healthcare.',
+      departmentId: medDeptFHS.id,
     },
   });
 
-  const btechSE = await prisma.programme.create({
+  const btechCOT = await prisma.programme.create({
     data: {
-      name: 'Bachelor of Technology in Software Engineering',
-      code: 'BTECH-SE',
+      name: 'Bachelor of Technology in Software and Computer Engineering',
+      code: 'BTECH-COT-CE',
       duration: '3 Years',
-      description: 'Enterprise web, mobile, DevOps, and cloud computing development workflows.',
-      departmentId: seDept.id,
+      description: 'Applied software development, mobile systems, full-stack web architectures, and industrial automation.',
+      departmentId: cotCE.id,
     },
   });
 
-  console.log('--- Seeding Users ---');
+  const ccnaProg = await prisma.programme.create({
+    data: {
+      name: 'Cisco Certified Network Associate (CCNA) & IT Essentials',
+      code: 'CERT-CCNA',
+      duration: '6 Months',
+      description: 'Industry certification covering enterprise IP routing, switching, network security, and WAN architectures.',
+      departmentId: ciscoDept.id,
+    },
+  });
+
+  console.log('--- Seeding Default Accounts ---');
   const salt = await bcrypt.genSalt(10);
   const adminPassword = await bcrypt.hash('Admin@UB2026!', salt);
   const studentPassword = await bcrypt.hash('Student@UB2026!', salt);
@@ -192,7 +420,7 @@ async function main() {
 
   const student = await prisma.user.create({
     data: {
-      fullName: 'Achu Collins Ndifor',
+      fullName: 'Ihimbru Job',
       email: 'student@ub.cm',
       matricule: 'FE21A045',
       password: studentPassword,
@@ -202,7 +430,7 @@ async function main() {
       profile: {
         create: {
           establishmentId: fet.id,
-          departmentId: ceDept.id,
+          departmentId: ceDeptFET.id,
           programmeId: bengCE.id,
           level: 300,
           phone: '+237 670 123 456',
@@ -211,9 +439,9 @@ async function main() {
     },
   });
 
-  console.log('--- Seeding Guides ---');
+  console.log('--- Seeding Official Step-by-Step Guides ---');
 
-  // Guide 1: First Year Registration
+  // Guide 1: First-Year Registration & Form B Submission
   const guide1 = await prisma.guide.create({
     data: {
       title: 'Complete First-Year Undergraduate Registration & Form B Guide',
@@ -221,7 +449,7 @@ async function main() {
       category: GuideCategory.REGISTRATION,
       summary: 'Essential walkthrough for newly admitted students: from tuition payment reconciliation to course selection, academic adviser signing, and final dossier submission.',
       establishmentId: fet.id,
-      departmentId: ceDept.id,
+      departmentId: ceDeptFET.id,
       programmeId: bengCE.id,
       level: 200,
       isPublished: true,
@@ -232,7 +460,7 @@ async function main() {
             stepNumber: 1,
             title: 'Confirm Admission & Activate Student Portal Account',
             description: 'Visit the UB online admission portal (ubuea.cm). Enter your Application ID and date of birth to download your official Admission Letter and note your generated Matricule.',
-            locationTip: 'UB IT Centre Cyber Wing or any personal computer with internet connection',
+            locationTip: 'UB IT Centre Cyber Wing or personal computer with internet connection',
           },
           {
             stepNumber: 2,
@@ -256,13 +484,13 @@ async function main() {
             stepNumber: 5,
             title: 'Meet Departmental Academic Adviser for Endorsement',
             description: 'Take your printed Form B copies, admission letter, and medical certificate to your assigned academic adviser for course confirmation and signatures.',
-            locationTip: 'FET Block B, Level 1, Department of Computer Engineering Secretariat',
+            locationTip: 'Department Secretariat / Academic Adviser Office',
           },
           {
             stepNumber: 6,
             title: 'Deposit Physical Dossier at Faculty Secretariat',
             description: 'Submit two stamped copies of Form B alongside certified GCE results slips and birth certificate copy to the Faculty Academic Records desk for permanent archival.',
-            locationTip: 'Dean Secretariat, FET Main Administrative Block, Room 102',
+            locationTip: "Dean's Secretariat, Faculty Administrative Block",
           },
         ],
       },
@@ -328,7 +556,7 @@ async function main() {
     },
   });
 
-  // Guide 3: Tuition Fee Payment & Portal Reconciliation
+  // Guide 3: Tuition Fee Payment
   const guide3 = await prisma.guide.create({
     data: {
       title: 'UB Tuition Fee Payment & Automated Portal Reconciliation',
@@ -375,8 +603,58 @@ async function main() {
     },
   });
 
-  // Guide 4: Biometric Student ID Card
+  // Guide 4: Cisco & ICT Certification Enrollment
   const guide4 = await prisma.guide.create({
+    data: {
+      title: 'ICT Professional Certification Enrollment & Lab Access',
+      slug: 'ict-professional-certification-enrollment-lab-access',
+      category: GuideCategory.OTHER,
+      summary: 'Enrollment guidelines for Cisco CCNA, Cybersecurity, Database Administration, and Data Analysis tracks organized at the UB IT Centre.',
+      establishmentId: ictCert.id,
+      departmentId: ciscoDept.id,
+      programmeId: ccnaProg.id,
+      isPublished: true,
+      views: 1290,
+      steps: {
+        create: [
+          {
+            stepNumber: 1,
+            title: 'Select Specialization Track & Register at IT Centre',
+            description: 'Choose your desired track (Cisco CCNA, Cybersecurity, Data Analysis, or Database Administration). Complete registration form at IT Centre Front Desk.',
+            locationTip: 'UB IT Centre Reception, Ground Floor',
+          },
+          {
+            stepNumber: 2,
+            title: 'Pay Certification Training Fees at Financial Desk',
+            description: 'Pay the subsidized student training fee at the IT Centre finance counter and receive your official registration receipt and Student Training ID.',
+            locationTip: 'IT Centre Finance Window, Room 03',
+          },
+          {
+            stepNumber: 3,
+            title: 'Cisco NetAcad / Lab Portal Account Provisioning',
+            description: 'Receive your Cisco NetAcad or lab cloud portal credentials via email. Verify access to interactive lab simulations and packet tracer modules.',
+            locationTip: 'Online & IT Centre Network Simulation Lab 2',
+          },
+          {
+            stepNumber: 4,
+            title: 'Attend Practical Bootcamps & Complete Final Certification Exam',
+            description: 'Participate in hands-on weekend or evening lab sessions. Sit for the proctored certification exam to earn your globally recognized credential.',
+            locationTip: 'IT Centre Advanced Certification Exam Hall',
+          },
+        ],
+      },
+      requirements: {
+        create: [
+          { name: 'UB Matricule or Student Identification Card', isMandatory: true },
+          { name: 'Certification Course Fee Receipt', isMandatory: true },
+          { name: 'Valid personal email address for NetAcad enrollment', isMandatory: true },
+        ],
+      },
+    },
+  });
+
+  // Guide 5: Biometric Student ID Card
+  const guide5 = await prisma.guide.create({
     data: {
       title: 'Biometric Student ID Card Processing & Collection',
       slug: 'biometric-student-id-card-processing',
@@ -416,8 +694,8 @@ async function main() {
     },
   });
 
-  // Guide 5: Graduation Clearance
-  const guide5 = await prisma.guide.create({
+  // Guide 6: Final Year Graduation Clearance
+  const guide6 = await prisma.guide.create({
     data: {
       title: 'Final Year Graduation & Academic Transcript Clearance Workflow',
       slug: 'final-year-graduation-academic-transcript-clearance',
@@ -442,8 +720,8 @@ async function main() {
           {
             stepNumber: 3,
             title: 'Departmental Head & Laboratory Clearance',
-            description: 'Obtain sign-offs from laboratory managers (FET/FS/COT) and the Departmental HOD confirming thesis deposit and lab inventory return.',
-            locationTip: 'Department of Computer Engineering Secretariat',
+            description: 'Obtain sign-offs from laboratory managers and the Departmental HOD confirming thesis deposit and lab inventory return.',
+            locationTip: 'Department Secretariat',
           },
           {
             stepNumber: 4,
@@ -454,7 +732,7 @@ async function main() {
           {
             stepNumber: 5,
             title: 'Central Bursar Financial Audit',
-            description: 'The Bursary checks all 3 or 4 years of tuition payments to ensure zero financial liabilities before endorsing the final certificate release.',
+            description: 'The Bursary checks all years of tuition payments to ensure zero financial liabilities before endorsing the final certificate release.',
             locationTip: 'Bursary Division, Central Administration Block',
           },
         ],
@@ -470,7 +748,7 @@ async function main() {
     },
   });
 
-  // Seed progress for default student
+  // Track progress for default student
   await prisma.userProgress.create({
     data: {
       userId: student.id,
@@ -493,23 +771,23 @@ async function main() {
   await prisma.announcement.create({
     data: {
       title: 'Deadline for First-Semester Form B Endorsement Extended',
-      content: 'The Vice-Chancellor has graciously authorized a 1-week extension for course registration and Form B submission. Students are urged to finalize adviser signatures promptly.',
+      content: 'The Vice-Chancellor has graciously authorized a 1-week extension for course registration and Form B submission across all Faculties and Colleges. Students are urged to finalize adviser signatures promptly.',
       isUrgent: true,
     },
   });
 
   await prisma.announcement.create({
     data: {
-      title: 'Biometric Smart Card Distribution for Level 200 Students',
-      content: 'Biometric Student ID cards for students enrolled in FET, COT, and FHS are now available for pickup at the IT Centre from 8:30 AM to 3:30 PM daily.',
+      title: 'Registration Open for Cisco CCNA and Cybersecurity Certification Tracks',
+      content: 'The UB IT Centre announces the commencement of registration for the 2026 Cisco Certified Network Associate (CCNA), Database Administration, and Cybersecurity professional certification programs.',
       isUrgent: false,
     },
   });
 
   await prisma.announcement.create({
     data: {
-      title: 'Notice Regarding Medical Center Hours During Examinations',
-      content: 'The University Health Centre will operate on 24-hour emergency standby throughout the upcoming Continuous Assessment tests and Semester I examination periods.',
+      title: 'Biometric Smart Card Distribution for Level 200 and Level 300 Students',
+      content: 'Biometric Student ID cards for students enrolled in FET, COT, FHS, FS, and FAVM are now available for pickup at the IT Centre from 8:30 AM to 3:30 PM daily.',
       isUrgent: false,
     },
   });
@@ -564,19 +842,19 @@ async function main() {
 
   await prisma.faq.create({
     data: {
-      question: 'What is the consequence of not completing the annual medical examination?',
-      answer: 'Medical clearance is a mandatory prerequisite for course examination eligibility and ID card issuance. Students without signed medical clearance will be flagged on the portal and prevented from accessing final examination halls.',
+      question: 'Can I enroll in Cisco or Cybersecurity certification while pursuing a degree?',
+      answer: 'Yes! UB ICT certification tracks (Cisco CCNA, Cybersecurity, Database Administration, and Data Analysis) run evening and weekend laboratory sessions designed specifically for full-time students at subsidized rates.',
     },
   });
 
   await prisma.faq.create({
     data: {
-      question: 'Where can I collect my printed UB Student Identity Card?',
-      answer: 'Student ID cards are distributed through your Departmental Secretariat or at the IT Centre Distribution Counter once SMS/portal notification is received.',
+      question: 'What is the consequence of not completing the annual medical examination?',
+      answer: 'Medical clearance is a mandatory prerequisite for course examination eligibility and ID card issuance. Students without signed medical clearance will be flagged on the portal and prevented from accessing final examination halls.',
     },
   });
 
-  console.log('--- Seed completed successfully! ---');
+  console.log('--- Seed completed successfully with all official UB Faculties, Colleges & Schools! ---');
 }
 
 main()
