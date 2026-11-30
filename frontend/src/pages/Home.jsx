@@ -18,6 +18,12 @@ import {
   Layers,
   Award,
   Users,
+  Shield,
+  Database,
+  LineChart,
+  Network,
+  Cpu,
+  MapPin,
 } from 'lucide-react';
 import api from '../utils/api';
 import { GuideCard } from '../components/GuideCard';
@@ -38,6 +44,7 @@ export const Home = () => {
   });
   const [loading, setLoading] = useState(true);
   const [heroSearch, setHeroSearch] = useState('');
+  const [estFilter, setEstFilter] = useState('ALL'); // ALL, FACULTY, COLLEGE, ICT
   const [activeFaq, setActiveFaq] = useState(null);
   const navigate = useNavigate();
 
@@ -411,74 +418,233 @@ export const Home = () => {
 
       {/* UB Establishments Showcase */}
       <section className="py-20 bg-slate-50 border-t border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-ub-blue-700 bg-ub-blue-100/70 px-3 py-1 rounded-full">
-              UB Faculties & Schools
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-ub-blue-700 bg-ub-blue-100/70 px-3 py-1 rounded-full border border-ub-blue-200">
+              Official University Structure
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Explore By Academic Establishment
+              Faculties, Colleges, Schools & ICT Academy
             </h2>
             <p className="text-base text-slate-600">
-              Browse customized guides curated specifically for each establishment's deanery, labs, and lecture halls.
+              The University of Buea is organized into Deanships, Directorships, and specialized professional training academies.
             </p>
+
+            {/* Filter Tabs */}
+            <div className="pt-4 flex justify-center">
+              <div className="inline-flex flex-wrap p-1.5 bg-white rounded-2xl border border-slate-200 shadow-sm gap-1">
+                {[
+                  { id: 'ALL', label: `All Wings (${establishments.length})` },
+                  { id: 'FACULTY', label: '1. Faculties (Deans)' },
+                  { id: 'COLLEGE', label: '2. Colleges & Schools (Directors)' },
+                  { id: 'ICT', label: '3. ICT Certifications' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setEstFilter(tab.id)}
+                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                      estFilter === tab.id
+                        ? 'bg-ub-blue-700 text-white shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {establishments.map((est) => (
-              <motion.div
-                key={est.id}
-                whileHover={{ y: -6 }}
-                className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl transition-all group flex flex-col justify-between"
-              >
-                <div className="relative h-44 overflow-hidden bg-ub-blue-900">
-                  {est.image ? (
-                    <img
-                      src={est.image}
-                      alt={est.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-ub-gold-400">
-                      <Building2 className="w-12 h-12" />
+            {establishments
+              .filter((est) => {
+                if (estFilter === 'FACULTY') return !['COT', 'ASTI', 'HTTTC', 'HTTC', 'ICT-CERT'].includes(est.shortName);
+                if (estFilter === 'COLLEGE') return ['COT', 'ASTI', 'HTTTC', 'HTTC'].includes(est.shortName);
+                if (estFilter === 'ICT') return est.shortName === 'ICT-CERT';
+                return true;
+              })
+              .map((est) => {
+                const isFaculty = !['COT', 'ASTI', 'HTTTC', 'HTTC', 'ICT-CERT'].includes(est.shortName);
+                const isCollege = ['COT', 'ASTI', 'HTTTC', 'HTTC'].includes(est.shortName);
+
+                return (
+                  <motion.div
+                    key={est.id}
+                    whileHover={{ y: -6 }}
+                    className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl transition-all group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="relative h-44 overflow-hidden bg-ub-blue-900">
+                        {est.image ? (
+                          <img
+                            src={est.image}
+                            alt={est.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-ub-gold-400">
+                            <Building2 className="w-12 h-12" />
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                        <div className="absolute top-3 left-4 right-4 flex items-center justify-between">
+                          <span className="px-2.5 py-1 bg-ub-gold-500 text-ub-blue-950 font-black text-xs rounded-md shadow">
+                            {est.shortName}
+                          </span>
+                          <span className="text-[11px] text-white font-bold bg-black/50 backdrop-blur px-2.5 py-0.5 rounded-full border border-white/20">
+                            {isFaculty ? 'Headed by Dean' : isCollege ? 'Headed by Director' : 'Specialized Academy'}
+                          </span>
+                        </div>
+                        <div className="absolute bottom-2.5 left-4 flex items-center space-x-1.5 text-xs text-white/90 font-medium">
+                          <MapPin className="w-3.5 h-3.5 text-ub-gold-400" />
+                          <span className="truncate max-w-[260px]">{est.location}</span>
+                        </div>
+                      </div>
+
+                      <div className="p-5 space-y-3">
+                        <h3 className="text-lg font-bold text-slate-900 group-hover:text-ub-blue-700 transition-colors leading-snug">
+                          {est.name}
+                        </h3>
+                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {est.description}
+                        </p>
+
+                        {/* List of Departments Under This Establishment */}
+                        {est.departments && est.departments.length > 0 && (
+                          <div className="pt-2">
+                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                              Key Departments ({est.departments.length})
+                            </p>
+                            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-hidden">
+                              {est.departments.slice(0, 4).map((d) => (
+                                <span
+                                  key={d.id}
+                                  className="text-[11px] font-semibold bg-slate-100 hover:bg-ub-blue-50 hover:text-ub-blue-800 text-slate-700 px-2 py-0.5 rounded-md transition-colors"
+                                >
+                                  {d.name}
+                                </span>
+                              ))}
+                              {est.departments.length > 4 && (
+                                <span className="text-[11px] font-bold text-ub-blue-700 bg-ub-blue-50 px-2 py-0.5 rounded-md">
+                                  +{est.departments.length - 4} more
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-                    <span className="px-2.5 py-1 bg-ub-gold-500 text-ub-blue-950 font-black text-xs rounded-md shadow">
-                      {est.shortName}
-                    </span>
-                    <span className="text-xs text-white/90 font-medium bg-black/40 backdrop-blur px-2 py-0.5 rounded">
-                      {est._count?.departments || 0} Departments
-                    </span>
-                  </div>
-                </div>
 
-                <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-ub-blue-700 transition-colors">
-                      {est.name}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
-                      {est.description}
-                    </p>
+                    <div className="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-ub-blue-700">
+                        {est._count?.guides || 0} Dedicated Guides
+                      </span>
+                      <Link
+                        to={`/explore?establishmentId=${est.id}`}
+                        className="text-xs font-bold text-slate-700 group-hover:text-ub-blue-700 flex items-center space-x-1"
+                      >
+                        <span>Explore Guides</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </motion.div>
+                );
+              })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Specialized ICT Certification Programs Spotlight */}
+      <section className="py-20 bg-gradient-to-br from-slate-900 via-ub-blue-950 to-slate-900 text-white relative overflow-hidden border-t border-ub-blue-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <span className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-ub-gold-500/20 text-ub-gold-400 border border-ub-gold-500/30 text-xs font-bold tracking-wider uppercase">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Professional Training Tracks</span>
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                Specialized ICT Certification Programs
+              </h2>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                In addition to degree programs, the University of Buea runs internationally accredited certification academies at subsidized rates for students.
+              </p>
+            </div>
+
+            <Link
+              to="/explore?category=OTHER"
+              className="px-6 py-3 bg-ub-gold-500 hover:bg-ub-gold-600 text-ub-blue-950 font-bold text-xs sm:text-sm rounded-xl shadow-lg transition-all flex items-center space-x-2 self-start md:self-auto"
+            >
+              <span>View Enrollment Guide</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                title: 'Cisco Network Academy',
+                code: 'CCNA & IT Essentials',
+                desc: 'Enterprise IP routing, advanced switching, cybersecurity essentials, and global Cisco verification.',
+                icon: Network,
+                badge: 'Cisco Accredited',
+              },
+              {
+                title: 'Cybersecurity Assurance',
+                code: 'InfoSec & Defense',
+                desc: 'Threat landscape defense, ethical hacking protocols, vulnerability assessment, and digital forensics.',
+                icon: Shield,
+                badge: 'High Industry Demand',
+              },
+              {
+                title: 'Database Administration',
+                code: 'Oracle & MySQL Enterprise',
+                desc: 'High-availability clustering, transactional integrity, SQL performance tuning, and backup recovery.',
+                icon: Database,
+                badge: 'Professional Track',
+              },
+              {
+                title: 'Data Analysis & BI',
+                code: 'Python, R & PowerBI',
+                desc: 'Statistical data mining, business intelligence dashboards, predictive modeling, and ETL workflows.',
+                icon: LineChart,
+                badge: 'Analytics Track',
+              },
+            ].map((track) => {
+              const Icon = track.icon;
+              return (
+                <div
+                  key={track.title}
+                  className="bg-white/5 border border-white/10 hover:border-ub-gold-400/50 rounded-2xl p-6 backdrop-blur transition-all hover:bg-white/10 space-y-4 flex flex-col justify-between"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="w-12 h-12 rounded-xl bg-ub-blue-800 text-ub-gold-400 flex items-center justify-center shadow">
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-ub-gold-500/20 text-ub-gold-300 border border-ub-gold-500/30">
+                        {track.badge}
+                      </span>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-white">{track.title}</h3>
+                    <p className="text-xs font-semibold text-ub-gold-400">{track.code}</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">{track.desc}</p>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-ub-blue-700">
-                      {est._count?.guides || 0} Dedicated Guides
-                    </span>
+                  <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                    <span>Evening & Weekend</span>
                     <Link
-                      to={`/explore?establishmentId=${est.id}`}
-                      className="text-xs font-bold text-slate-700 group-hover:text-ub-blue-700 flex items-center space-x-1"
+                      to="/explore?category=OTHER"
+                      className="font-bold text-ub-gold-400 hover:text-white flex items-center space-x-1"
                     >
-                      <span>Explore</span>
+                      <span>Details</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
-              </motion.div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

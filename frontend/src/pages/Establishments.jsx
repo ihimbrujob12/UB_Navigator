@@ -160,6 +160,32 @@ export const Establishments = () => {
                       <MapPin className="w-4 h-4 text-ub-blue-600 flex-shrink-0" />
                       <span className="truncate">{est.location}</span>
                     </div>
+
+                    {/* Official Departments List */}
+                    {est.departments && est.departments.length > 0 && (
+                      <div className="pt-2 border-t border-slate-100">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                            Accredited Departments
+                          </span>
+                          <span className="text-[11px] font-bold bg-ub-blue-50 text-ub-blue-800 px-2 py-0.5 rounded-full border border-ub-blue-200">
+                            {est.departments.length}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
+                          {est.departments.map((dept) => (
+                            <Link
+                              key={dept.id}
+                              to={`/explore?departmentId=${dept.id}`}
+                              className="text-[11px] font-medium bg-slate-50 hover:bg-ub-blue-50 text-slate-700 hover:text-ub-blue-800 border border-slate-200/80 hover:border-ub-blue-200 px-2 py-0.5 rounded-md transition-all truncate max-w-full"
+                              title={`View guides for ${dept.name}`}
+                            >
+                              • {dept.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 

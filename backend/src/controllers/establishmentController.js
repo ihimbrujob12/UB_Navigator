@@ -7,6 +7,13 @@ export const getAllEstablishments = async (req, res) => {
   try {
     const establishments = await prisma.establishment.findMany({
       include: {
+        departments: {
+          select: {
+            id: true,
+            name: true,
+          },
+          orderBy: { name: 'asc' },
+        },
         _count: {
           select: {
             departments: true,
