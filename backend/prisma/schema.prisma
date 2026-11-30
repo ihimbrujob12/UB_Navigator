@@ -1,0 +1,206 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum GuideCategory {
+  ADMISSION
+  REGISTRATION
+  FEES
+  MEDICAL
+  ACCOMMODATION
+  CLEARANCE
+  ID_CARD
+  MATRICULATION
+  EXAMS
+  RESULTS
+  OTHER
+}
+
+model User {
+  id          Int             @id @default(autoincrement())
+  fullName    String
+  email       String          @unique
+  matricule   String          @unique
+  password    String
+  role        Role            @default(STUDENT)
+  profilePic  String?         @db.Text
+  isVerified  Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  profile     StudentProfile?
+  progress    UserProgress[]
+
+  @@map("users")
+}
+
+model StudentProfile {
+  id              Int            @id @default(autoincrement())
+  userId          Int            @unique
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  establishmentId Int?
+  establishment   Establishment? @relation(fields: [establishmentId], references: [id], onDelete: SetNull)
+  departmentId    Int?
+  department      Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  programmeId     Int?
+  programme       Programme?     @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  level           Int?           @default(200)
+  phone           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@map("student_profiles")
+}
+
+model Establishment {
+  id              Int              @id @default(autoincrement())
+  name            String
+  shortName       String           @unique
+  description     String           @db.Text
+  image           String?          @db.Text
+  location        String
+  departments     Department[]
+  guides          Guide[]
+  studentProfiles StudentProfile[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@map("establishments")
+}
+
+model Department {
+  id              Int              @id @default(autoincrement())
+  name            String
+  establishmentId Int
+  establishment   Establishment    @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  programmes      Programme[]
+  guides          Guide[]
+  studentProfiles StudentProfile[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@map("departments")
+}
+
+model Programme {
+  id              Int              @id @default(autoincrement())
+  name            String
+  code            String           @unique
+  duration        String
+  description     String           @db.Text
+  departmentId    Int
+  department      Department       @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  guides          Guide[]
+  studentProfiles StudentProfile[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@map("programmes")
+}
+
+model Guide {
+  id              Int             @id @default(autoincrement())
+  title           String
+  slug            String          @unique
+  category        GuideCategory
+  summary         String          @db.Text
+  establishmentId Int?
+  establishment   Establishment?  @relation(fields: [establishmentId], references: [id], onDelete: SetNull)
+  departmentId    Int?
+  department      Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  programmeId     Int?
+  programme       Programme?      @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  level           Int?
+  isPublished     Boolean         @default(true)
+  views           Int             @default(0)
+  steps           GuideStep[]
+  requirements    Requirement[]
+  userProgress    UserProgress[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@map("guides")
+}
+
+model GuideStep {
+  id          Int      @id @default(autoincrement())
+  guideId     Int
+  guide       Guide    @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  stepNumber  Int
+  title       String
+  description String   @db.Text
+  image       String?  @db.Text
+  locationTip String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("guide_steps")
+}
+
+model Requirement {
+  id          Int      @id @default(autoincrement())
+  guideId     Int
+  guide       Guide    @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  name        String
+  isMandatory Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@map("requirements")
+}
+
+model UserProgress {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guideId     Int
+  guide       Guide    @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  currentStep Int      @default(1)
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, guideId])
+  @@map("user_progress")
+}
+
+model Announcement {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String   @db.Text
+  isUrgent  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("announcements")
+}
+
+model ImportantDate {
+  id          Int      @id @default(autoincrement())
+  title       String
+  eventDate   DateTime
+  description String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("important_dates")
+}
+
+model Faq {
+  id        Int      @id @default(autoincrement())
+  question  String
+  answer    String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faqs")
+}
