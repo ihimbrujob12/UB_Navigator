@@ -1,5 +1,13 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import api from '../utils/api';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth, isFirebaseConfigured } from '../firebase/config';
+import {
+  getUserProfile,
+  loginUser,
+  registerUser,
+  updateProfileData,
+  logoutUser,
+} from '../firebase/firestoreService';
 
 const AuthContext = createContext(null);
 
@@ -8,30 +16,51 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem('ub_token'));
   const [loading, setLoading] = useState(true);
 
-  // Load current user profile on startup if token exists
+  // Sync Firebase Auth session state on startup and auth changes
   useEffect(() => {
-    const fetchUser = async () => {
-      const storedToken = localStorage.getItem('ub_token');
-      if (storedToken) {
+    if (!isFirebaseConfigured || !auth) {
+      setLoading(false);
+      return;
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
         try {
-          const res = await api.get('/auth/me');
-          setUser(res.data);
-          localStorage.setItem('ub_user', JSON.stringify(res.data));
+          const [idToken, profile] = await Promise.all([
+            firebaseUser.getIdToken(),
+            getUserProfile(firebaseUser.uid),
+          ]);
+          const safeUser = profile || {
+            id: firebaseUser.uid,
+            fullName: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'UB Student',
+            email: firebaseUser.email,
+            matricule: 'UB-USER',
+            role: 'STUDENT',
+            profile: { level: 200 },
+          };
+          localStorage.setItem('ub_token', idToken);
+          localStorage.setItem('ub_user', JSON.stringify(safeUser));
+          setToken(idToken);
+          setUser(safeUser);
         } catch (err) {
-          console.error('Failed to restore session:', err);
-          logout();
+          console.error('Failed to restore Firebase session:', err);
+          setUser(null);
+          setToken(null);
         }
+      } else {
+        localStorage.removeItem('ub_token');
+        localStorage.removeItem('ub_user');
+        setToken(null);
+        setUser(null);
       }
       setLoading(false);
-    };
+    });
 
-    fetchUser();
+    return () => unsubscribe();
   }, []);
 
   const login = async (identifier, password) => {
-    const res = await api.post('/auth/login', { identifier, password });
-    const { token: receivedToken, user: receivedUser } = res.data;
-    
+    const { token: receivedToken, user: receivedUser } = await loginUser(identifier, password);
     localStorage.setItem('ub_token', receivedToken);
     localStorage.setItem('ub_user', JSON.stringify(receivedUser));
     setToken(receivedToken);
@@ -40,13 +69,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (formData) => {
-    // Check if formData is instance of FormData (multipart for pic) or plain object
-    const isFormData = formData instanceof FormData;
-    const res = await api.post('/auth/register', formData, {
-      headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : {},
-    });
-    const { token: receivedToken, user: receivedUser } = res.data;
-
+    const { token: receivedToken, user: receivedUser } = await registerUser(formData);
     localStorage.setItem('ub_token', receivedToken);
     localStorage.setItem('ub_user', JSON.stringify(receivedUser));
     setToken(receivedToken);
@@ -55,27 +78,29 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateProfile = async (formData) => {
-    const isFormData = formData instanceof FormData;
-    const res = await api.put('/auth/profile', formData, {
-      headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : {},
-    });
-    setUser(res.data.user);
-    localStorage.setItem('ub_user', JSON.stringify(res.data.user));
-    return res.data.user;
+    const { user: updatedUser } = await updateProfileData(formData);
+    setUser(updatedUser);
+    localStorage.setItem('ub_user', JSON.stringify(updatedUser));
+    return updatedUser;
   };
 
   const refreshUser = async () => {
+    if (!auth?.currentUser) return null;
     try {
-      const res = await api.get('/auth/me');
-      setUser(res.data);
-      localStorage.setItem('ub_user', JSON.stringify(res.data));
-      return res.data;
+      const profile = await getUserProfile(auth.currentUser.uid);
+      if (profile) {
+        setUser(profile);
+        localStorage.setItem('ub_user', JSON.stringify(profile));
+      }
+      return profile;
     } catch (err) {
       console.error('Error refreshing user:', err);
+      return null;
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await logoutUser();
     localStorage.removeItem('ub_token');
     localStorage.removeItem('ub_user');
     setToken(null);

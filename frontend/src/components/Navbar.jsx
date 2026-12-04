@@ -102,7 +102,11 @@ export const Navbar = () => {
                   <div className="w-10 h-10 rounded-xl bg-ub-blue-700 text-white flex items-center justify-center font-bold text-sm shadow-sm overflow-hidden border border-ub-gold-500/40">
                     {user.profilePic ? (
                       <img
-                        src={user.profilePic.startsWith('http') ? user.profilePic : `http://localhost:5000${user.profilePic}`}
+                        src={
+                          user.profilePic.startsWith('http') || user.profilePic.startsWith('data:')
+                            ? user.profilePic
+                            : `http://localhost:5000${user.profilePic}`
+                        }
                         alt={user.fullName}
                         className="w-full h-full object-cover"
                       />

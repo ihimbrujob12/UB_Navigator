@@ -80,7 +80,11 @@ export const Dashboard = () => {
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 border-2 border-ub-gold-500/50 flex items-center justify-center text-ub-gold-400 font-black text-2xl shadow-lg overflow-hidden flex-shrink-0">
                 {user?.profilePic ? (
                   <img
-                    src={user.profilePic.startsWith('http') ? user.profilePic : `http://localhost:5000${user.profilePic}`}
+                    src={
+                      user.profilePic.startsWith('http') || user.profilePic.startsWith('data:')
+                        ? user.profilePic
+                        : `http://localhost:5000${user.profilePic}`
+                    }
                     alt={user.fullName}
                     className="w-full h-full object-cover"
                   />

@@ -272,11 +272,30 @@ export const AdminPanel = () => {
             </div>
           </div>
 
-          {notification && (
-            <div className="px-4 py-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-xl animate-bounce">
-              {notification}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const res = await api.post('/admin/seed');
+                  notify(res.data.message || 'Official UB data seeded to Firestore!');
+                  loadAllAdminData();
+                } catch (err) {
+                  alert(err.response?.data?.message || 'Error seeding Firestore');
+                }
+              }}
+              className="px-4 py-2 bg-ub-blue-50 hover:bg-ub-blue-100 text-ub-blue-800 border border-ub-blue-200 rounded-xl text-xs font-bold transition-colors flex items-center space-x-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-ub-gold-600" />
+              <span>Sync Official UB Data to Firestore</span>
+            </button>
+
+            {notification && (
+              <div className="px-4 py-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-xl animate-bounce">
+                {notification}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Tab Navigation */}

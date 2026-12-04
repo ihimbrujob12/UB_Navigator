@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['ADMIN', 'SUPER_ADMIN'];
+    }
+
+    // Public academic directory & content (read-only for everyone, writable only by admins)
+    match /establishments/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /departments/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /programmes/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /guides/{docId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      // Allow admins full updates, or public view counter increments
+      allow update: if isAdmin() ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views']);
+    }
+    match /announcements/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /important_dates/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /faqs/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Matricule -> email resolution for student login by matricule
+    match /matricule_lookup/{matricule} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Student & admin user profiles (users cannot self-promote to ADMIN)
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && request.resource.data.role == 'STUDENT';
+      allow update: if isAdmin() || (
+        isOwner(uid) && request.resource.data.role == resource.data.role
+      );
+      allow delete: if isAdmin();
+
+      // Per-student guide progress subcollection
+      match /progress/{guideId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+    }
+  }
+}

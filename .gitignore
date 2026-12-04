@@ -13,6 +13,7 @@ dist/
 dist-ssr/
 build/
 *.local
+.netlify/
 
 # Logs
 npm-debug.log*
