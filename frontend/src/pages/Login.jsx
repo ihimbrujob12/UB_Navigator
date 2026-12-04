@@ -15,7 +15,8 @@ export const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || '/dashboard';
+  // After signing in, send the student to their originally requested page or the Home page (/)
+  const from = location.state?.from?.pathname || '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -39,7 +40,7 @@ export const Login = () => {
     }
   };
 
-  // Demo credentials quick filler
+  // Demo credentials quick filler (requires the account to be created in Firebase Auth)
   const fillDemo = (role) => {
     if (role === 'student') {
       setIdentifier('FE21A045');
@@ -51,7 +52,7 @@ export const Login = () => {
   };
 
   return (
-    <div className="relative min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <BackgroundGlow />
 
       <motion.div
@@ -69,8 +70,21 @@ export const Login = () => {
             Sign In to UB Navigator
           </h2>
           <p className="text-xs sm:text-sm text-slate-600">
-            Access your personalized student process checklist & tracking.
+            Sign in or register first to unlock the UB Student Navigator portal.
           </p>
+        </div>
+
+        {/* Auth Mode Switcher: Sign In vs Sign Up */}
+        <div className="grid grid-cols-2 p-1 bg-slate-200/80 rounded-2xl border border-slate-200">
+          <span className="py-2 text-center rounded-xl text-xs font-bold bg-ub-blue-700 text-white shadow-sm">
+            Sign In
+          </span>
+          <Link
+            to="/register"
+            className="py-2 text-center rounded-xl text-xs font-bold text-slate-600 hover:text-ub-blue-800 transition-colors"
+          >
+            Create Account
+          </Link>
         </div>
 
         {/* Login Card */}

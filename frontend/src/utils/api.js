@@ -47,6 +47,11 @@ const parseUrl = (rawUrl, configParams = {}) => {
 
 const ok = (data) => ({ data });
 
+/**
+ * Firebase API Adapter:
+ * Preserves an Axios-like interface (api.get, api.post, api.put, api.delete)
+ * while routing all calls directly to Firebase Authentication and Cloud Firestore.
+ */
 const api = {
   async get(rawUrl, config = {}) {
     const { path, params } = parseUrl(rawUrl, config?.params);

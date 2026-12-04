@@ -11,6 +11,10 @@ import {
 
 const AuthContext = createContext(null);
 
+/**
+ * AuthProvider wraps the entire application and supplies Firebase Auth session state,
+ * Firestore student/admin profile details, and authentication actions (login, register, logout).
+ */
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem('ub_token'));

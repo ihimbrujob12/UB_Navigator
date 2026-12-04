@@ -1,21 +1,57 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import { initializeApp, getApps } from 'firebase/app';
+import { getAuth, browserLocalPersistence, setPersistence } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+import { getAnalytics, isSupported } from 'firebase/analytics';
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+/**
+ * Firebase Web SDK configuration.
+ * Values are injected at build time by Vite from `frontend/.env` (VITE_FIREBASE_*).
+ */
 const firebaseConfig = {
-  apiKey: "AIzaSyB_vTCGNaq5r2SyBzSMduYTV2uGzFZ5J9M",
-  authDomain: "ub-student-guide.firebaseapp.com",
-  projectId: "ub-student-guide",
-  storageBucket: "ub-student-guide.firebasestorage.app",
-  messagingSenderId: "630551265285",
-  appId: "1:630551265285:web:ddc7d10f9e4be15a5edc6c",
-  measurementId: "G-JD2YDJR28R"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+/**
+ * Verifies that real Firebase project keys have been provided (not template placeholders).
+ */
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.authDomain &&
+  firebaseConfig.projectId &&
+  firebaseConfig.appId &&
+  !firebaseConfig.apiKey.includes('your_firebase')
+);
+
+let app = null;
+let auth = null;
+let db = null;
+let analytics = null;
+
+if (isFirebaseConfigured) {
+  // Reuse existing Firebase app instance during Vite Hot Module Replacement (HMR)
+  app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+
+  // Initialize Firebase Authentication and keep users signed in across browser refreshes
+  auth = getAuth(app);
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+  // Initialize Cloud Firestore database client
+  db = getFirestore(app);
+
+  // Initialize Firebase Analytics only in supported browser environments
+  if (firebaseConfig.measurementId && typeof window !== 'undefined') {
+    isSupported()
+      .then((supported) => {
+        if (supported) analytics = getAnalytics(app);
+      })
+      .catch(() => {});
+  }
+}
+
+export { app, auth, db, analytics };

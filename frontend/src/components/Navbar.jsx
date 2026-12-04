@@ -24,10 +24,11 @@ export const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  // Sign out via Firebase Auth and return the user to the Login screen
+  const handleLogout = async () => {
+    await logout();
     setUserDropdownOpen(false);
-    navigate('/');
+    navigate('/login');
   };
 
   const navLinks = [

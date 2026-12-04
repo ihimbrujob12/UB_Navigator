@@ -150,7 +150,8 @@ export const Register = () => {
       if (profilePic) data.append('profilePic', profilePic);
 
       await register(data);
-      navigate('/dashboard');
+      // After successful sign-up, take the newly registered student straight to the Home page (/)
+      navigate('/', { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message || 'Failed to complete registration. Please check your data.'
@@ -161,7 +162,7 @@ export const Register = () => {
   };
 
   return (
-    <div className="relative min-h-[90vh] py-12 px-4 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <BackgroundGlow />
 
       <motion.div
@@ -179,8 +180,21 @@ export const Register = () => {
             Create Student Profile
           </h2>
           <p className="text-xs sm:text-sm text-slate-600">
-            Join UB Navigator to automate and track all campus administrative milestones.
+            Sign up first to enter UB Navigator and track campus administrative milestones.
           </p>
+        </div>
+
+        {/* Auth Mode Switcher: Sign In vs Create Account */}
+        <div className="max-w-md mx-auto grid grid-cols-2 p-1 bg-slate-200/80 rounded-2xl border border-slate-200">
+          <Link
+            to="/login"
+            className="py-2 text-center rounded-xl text-xs font-bold text-slate-600 hover:text-ub-blue-800 transition-colors"
+          >
+            Sign In
+          </Link>
+          <span className="py-2 text-center rounded-xl text-xs font-bold bg-ub-blue-700 text-white shadow-sm">
+            Create Account
+          </span>
         </div>
 
         {/* Form Card */}

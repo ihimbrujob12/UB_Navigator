@@ -3,54 +3,59 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Helper: returns true when the visitor has signed in with Firebase Authentication
     function isSignedIn() {
       return request.auth != null;
     }
 
+    // Helper: returns true when the signed-in user owns the requested user document
     function isOwner(uid) {
       return isSignedIn() && request.auth.uid == uid;
     }
 
+    // Helper: checks the user's Firestore role for Admin Panel write permissions
     function isAdmin() {
       return isSignedIn() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['ADMIN', 'SUPER_ADMIN'];
     }
 
-    // Public academic directory & content (read-only for everyone, writable only by admins)
+    // Academic directory & content: readable only by authenticated students/staff, writable by admins
     match /establishments/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     match /departments/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     match /programmes/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     match /guides/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow create, delete: if isAdmin();
-      // Allow admins full updates, or public view counter increments
-      allow update: if isAdmin() ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views']);
+      // Signed-in students can increment view counters; full edits require admin role
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+      );
     }
     match /announcements/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     match /important_dates/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     match /faqs/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
-    // Matricule -> email resolution for student login by matricule
+    // Matricule -> email lookup (allows exact document lookup on login screen without listing all students)
     match /matricule_lookup/{matricule} {
       allow get: if true;
       allow list: if false;
@@ -58,7 +63,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Student & admin user profiles (users cannot self-promote to ADMIN)
+    // Student & admin user profiles (prevents users from elevating themselves to ADMIN)
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow create: if isOwner(uid) && request.resource.data.role == 'STUDENT';
@@ -67,7 +72,7 @@ service cloud.firestore {
       );
       allow delete: if isAdmin();
 
-      // Per-student guide progress subcollection
+      // Each student can read and update their own guide checklist progress
       match /progress/{guideId} {
         allow read, write: if isOwner(uid) || isAdmin();
       }
